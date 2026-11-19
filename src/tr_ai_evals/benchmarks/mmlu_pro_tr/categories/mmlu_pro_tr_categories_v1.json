@@ -1,0 +1,16 @@
+{
+  "biology": "biyoloji",
+  "business": "işletme",
+  "chemistry": "kimya",
+  "computer science": "bilgisayar bilimi",
+  "economics": "ekonomi",
+  "engineering": "mühendislik",
+  "health": "sağlık",
+  "history": "tarih",
+  "law": "hukuk",
+  "math": "matematik",
+  "other": "çeşitli konular",
+  "philosophy": "felsefe",
+  "physics": "fizik",
+  "psychology": "psikoloji"
+}

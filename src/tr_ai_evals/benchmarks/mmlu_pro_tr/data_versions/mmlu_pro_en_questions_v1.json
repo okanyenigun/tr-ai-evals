@@ -1,0 +1,8 @@
+{
+  "repo": "TIGER-Lab/MMLU-Pro",
+  "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+  "num_rows": {
+    "validation": 70,
+    "test": 12032
+  }
+}
