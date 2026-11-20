@@ -1,0 +1,11 @@
+{
+  "header": "Aşağıdakiler {subject} hakkında çoktan seçmeli sorulardır (cevaplarıyla birlikte). Adım adım düşünün ve cevabınızı \"Cevap (X)\" ile bitirin; burada X doğru seçeneğin harfidir.",
+  "question": "Soru:",
+  "options": "Seçenekler:",
+  "example_start": "C: Adım adım düşünelim.",
+  "answer_start": "Cevap: Adım adım düşünelim.",
+  "answer_patterns": [
+    "(?:[Cc]evap|[Yy]anıt)\\s*\\(?([A-J])\\)?(?!\\w)",
+    ".*(?:[Cc]evap|[Yy]anıt):\\s*\\(?([A-J])\\)?(?!\\w)"
+  ]
+}

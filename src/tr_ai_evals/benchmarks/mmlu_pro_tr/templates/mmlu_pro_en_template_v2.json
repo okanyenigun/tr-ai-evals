@@ -1,0 +1,11 @@
+{
+  "header": "The following are multiple choice questions (with answers) about {subject}. Think step by step and then finish your answer with \"the answer is (X)\" where X is the correct letter choice.",
+  "question": "Question:",
+  "options": "Options:",
+  "example_start": "A: Let's think step by step.",
+  "answer_start": "Answer: Let's think step by step.",
+  "answer_patterns": [
+    "answer is \\(?([A-J])\\)?(?!\\w)",
+    ".*[aA]nswer:\\s*\\(?([A-J])\\)?(?!\\w)"
+  ]
+}

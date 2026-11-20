@@ -17,6 +17,7 @@ import ollama
 from tr_ai_evals.benchmarks.mmlu_pro_tr.funcs import (
     build_manifest,
     build_prompt,
+    generation_options,
     get_model_digest,
     load_data,
     load_versioned,
@@ -42,17 +43,31 @@ LANGUAGES = {
         "categories": "mmlu_pro_en_categories",
     },
 }
-VERSION = "v1"
+DATASET_VERSION = "v1"
+# v2 has no stop sequence; v1 stopped chat models that start by repeating "Soru:".
+TEMPLATE_VERSION = "v2"
+CATEGORIES_VERSION = "v1"
 PARAMS_NAME = "mmlu_pro_params"
+# v3 turns thinking on for models that support it, as the official leaderboard runs reasoning
+# models, with 16,384 tokens for thinking and answer. Other models get 4,096-token answers.
+# All models answer at temperature 0, as in the official scripts.
+# v2 had thinking off; v1 also allowed only 2,048 tokens, which cut off long reasoning.
+PARAMS_VERSION = "v3"
 
 MODELS = [
     "qwen2.5:3b",
     "gemma2:2b",
-    "qwen3.5:2b",
     "gemma3:4b",
     "qwen2.5:7b",
     "mistral-small3.2:latest",
     "ministral-3:14b",
+]
+# Models with thinking are left out for now: in a 20-per-category check they would have needed about
+# 1 day (gemma4:e4b), 1.7 days (qwen3.8:27b), 5 days (qwen3.5:2b) and 13 days (gemma4:12b) per
+# language, mostly because qwen3.5:2b and gemma4:12b often think in loops until the token limit.
+# Their check runs are kept; add a model back to MODELS to continue it.
+THINKING_MODELS = [
+    "qwen3.5:2b",
     "qwen3.8:27b",
     "gemma4:12b-it-q8_0",
     "gemma4:e4b",
@@ -79,18 +94,19 @@ def prepare_model(model: str, params: dict) -> None:
         client.pull(model)
     # An empty prompt only loads the model, so a broken one fails here and not on every question.
     # Loading it with the run's context length avoids a reload on the first question.
-    client.generate(model=model, prompt="", options={"num_ctx": params["num_ctx"]})
+    num_ctx = generation_options(params, thinking_setting(model, params))["num_ctx"]
+    client.generate(model=model, prompt="", options={"num_ctx": num_ctx})
 
 
 def main(language: str) -> int:
     sys.stdout.reconfigure(line_buffering=True)
     config = LANGUAGES[language]
 
-    data, dataset_revision = load_data(name=config["dataset"], version=VERSION)
+    data, dataset_revision = load_data(name=config["dataset"], version=DATASET_VERSION)
     shots = select_shots(data["validation"])
-    template, template_hash = load_versioned("templates", config["template"], VERSION)
-    category_names, categories_hash = load_versioned("categories", config["categories"], VERSION)
-    params, params_hash = load_versioned("params", PARAMS_NAME, VERSION)
+    template, template_hash = load_versioned("templates", config["template"], TEMPLATE_VERSION)
+    category_names, categories_hash = load_versioned("categories", config["categories"], CATEGORIES_VERSION)
+    params, params_hash = load_versioned("params", PARAMS_NAME, PARAMS_VERSION)
 
     questions = order_questions(data["test"])
     if QUESTIONS_PER_CATEGORY is not None:
@@ -117,12 +133,14 @@ def main(language: str) -> int:
                 model=model,
                 model_digest=get_model_digest(model),
                 thinking=thinking_setting(model, params),
-                dataset=(config["dataset"], VERSION, dataset_revision),
-                template=(config["template"], VERSION, template_hash),
-                categories=(config["categories"], VERSION, categories_hash),
-                params=(PARAMS_NAME, VERSION, params_hash),
+                dataset=(config["dataset"], DATASET_VERSION, dataset_revision),
+                template=(config["template"], TEMPLATE_VERSION, template_hash),
+                categories=(config["categories"], CATEGORIES_VERSION, categories_hash),
+                params=(PARAMS_NAME, PARAMS_VERSION, params_hash),
                 shots=shots,
                 description=config["description"],
+                # The settings the model ships with. Ours override some (temperature); the rest still apply.
+                model_parameters=ollama.Client().show(model).parameters,
             )
             summaries[model] = run_experiment(
                 manifest, questions, make_prompt, params, template, retry_failed=RETRY_FAILED

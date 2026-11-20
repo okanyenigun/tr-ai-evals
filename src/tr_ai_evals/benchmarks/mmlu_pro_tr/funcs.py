@@ -10,9 +10,14 @@ two can be compared question by question.
 
 Differences from the official scripts, chosen for this benchmark:
 - The prompt goes to the model as one chat message with its chat template, as in the official API
-  script, and thinking is turned off on models that support it, so every model reasons in its answer.
+  script. As there, there is no stop sequence: chat models often start by repeating "Question:".
+- Models that support thinking think, as reasoning models do on the official leaderboard. Their
+  thinking and answer share the token limit, so they get a larger one (thinking_num_predict) than
+  models without thinking, whose loops would otherwise just run longer.
 - The context is large enough for all 5 examples, so they are never dropped to make a prompt fit.
 - A letter must not be followed by another letter or digit, so "Cevap: Adım adım" doesn't read as "A".
+- The last-resort pattern (the last standalone letter) is used only on answers that finished, not on
+  ones cut off mid-reasoning, where it picks whatever letter the reasoning mentioned last.
 - An answer with no letter counts as invalid and wrong, not as a random guess.
 """
 
@@ -59,10 +64,14 @@ MAX_CONSECUTIVE_FAILURES = 50
 # Guessing scores about 10%, so scoring under this many questions in means something is broken.
 MIN_ACCURACY = 0.05
 MIN_ACCURACY_AFTER = 100
+# Thinking can be long, so a single request may take many minutes on the largest models.
+# Ollama stops a model that repeats itself with this error. It is the model's answer, cut off, not a failure.
+REPEAT_LIMIT_ERROR = "token repeat limit reached"
 # Ollama cuts a prompt that doesn't fit in num_ctx without an error. The prompt and the longest
 # possible answer must fit, with this many tokens to spare.
 CONTEXT_MARGIN = 64
-REQUEST_TIMEOUT = 600
+REQUEST_TIMEOUT = 1800
+BROKEN_REPLY_ATTEMPTS = 3
 PROGRESS_EVERY = 100
 
 
@@ -167,6 +176,17 @@ def get_model_digest(model: str, host: str | None = None) -> str:
     raise ValueError(f"Model {name} is not installed in Ollama.")
 
 
+def generation_options(params: dict, thinking: str) -> dict:
+    """Return the Ollama options for a model: models that think get the thinking token limit and context."""
+    if thinking == "on":
+        return {
+            "temperature": params["temperature"],
+            "num_predict": params["thinking_num_predict"],
+            "num_ctx": params["thinking_num_ctx"],
+        }
+    return {key: params[key] for key in ("temperature", "num_predict", "num_ctx")}
+
+
 def thinking_setting(model: str, params: dict, host: str | None = None) -> str:
     """Return "on" or "off" for a model that supports thinking, or "not supported" for one that doesn't."""
     capabilities = ollama.Client(host=host).show(model).capabilities or []
@@ -257,40 +277,60 @@ def generate_run_id(manifest: dict) -> str:
 
 
 def ask_model(
-    client: ollama.Client, model: str, prompt: str, params: dict, stop: list[str], thinking: str
+    client: ollama.Client, model: str, prompt: str, params: dict, thinking: str, stop: list[str] | None = None
 ) -> dict:
     """Send the prompt as one chat message; return the answer, any thinking text and token counts.
 
-    Thinking is set only on models that support it; the others don't accept the setting.
+    Thinking is set only on models that support it; the others don't accept the setting. The letter is
+    read from the answer only, never from the thinking text. A loop that
+    Ollama stops comes back as an empty answer with done_reason "repeat_limit".
     """
-    options = {key: params[key] for key in ("temperature", "num_predict", "num_ctx")}
-    response = client.chat(
-        model=model,
-        messages=[{"role": "user", "content": prompt}],
-        options={**options, "stop": stop},
-        think=None if thinking == "not supported" else params["think"],
-    )
-    return {
-        "response": response.message.content,
-        "thinking": response.message.thinking or None,
-        "prompt_tokens": response.prompt_eval_count,
-        "output_tokens": response.eval_count,
-        "done_reason": response.done_reason,
-    }
+    options = generation_options(params, thinking)
+    if stop:
+        options["stop"] = stop
+    # Rarely, Ollama sends back a broken reply: cut mid-word, with no done_reason or token counts.
+    # That is Ollama's fault, not the model's, so the question is asked again.
+    for _ in range(BROKEN_REPLY_ATTEMPTS):
+        try:
+            response = client.chat(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                options=options,
+                think=None if thinking == "not supported" else params["think"],
+            )
+        except ollama.ResponseError as error:
+            if REPEAT_LIMIT_ERROR not in str(error):
+                raise
+            return {"response": None, "thinking": None, "prompt_tokens": None, "output_tokens": None, "done_reason": "repeat_limit"}
+        if response.done_reason is not None:
+            return {
+                "response": response.message.content,
+                "thinking": response.message.thinking or None,
+                "prompt_tokens": response.prompt_eval_count,
+                "output_tokens": response.eval_count,
+                "done_reason": response.done_reason,
+            }
+    # Still broken: recorded as a failed request, which RETRY_FAILED can ask again later.
+    raise RuntimeError(f"Ollama returned a broken reply (no done_reason) {BROKEN_REPLY_ATTEMPTS} times")
 
 
-def parse_answer(response: str | None, patterns: list[str]) -> tuple[str | None, str | None]:
+def parse_answer(
+    response: str | None, patterns: list[str], finished: bool = True
+) -> tuple[str | None, str | None]:
     """Read the answer letter with the official patterns, in order; return (letter, which pattern matched).
 
     Bold markers are removed first, as the official API script does. The method is "answer" for the
     first pattern ("the answer is (X)"), "label" for the second ("Answer: X") and "last_letter" for the
-    last standalone letter A-J. (None, None) means no letter was found.
+    last standalone letter A-J, which is tried only when the answer finished. (None, None) means no
+    letter was found.
     """
     text = (response or "").replace("**", "")
     for method, pattern in zip(("answer", "label"), patterns):
         match = re.search(pattern, text)
         if match:
             return match.group(1), method
+    if not finished:
+        return None, None
     match = re.search(LAST_LETTER, text, re.DOTALL)
     if match:
         return match.group(0), "last_letter"
@@ -310,9 +350,13 @@ def read_answers(path: Path) -> dict[int, dict]:
     return {record["question_id"]: record for record in map(json.loads, lines)}
 
 
-def summarize_answers(records: dict[int, dict], total: int) -> dict:
-    """Count a run's results. Failed requests and invalid answers count as wrong in the accuracy."""
-    asked = list(records.values())
+def summarize_answers(records: dict[int, dict], question_ids: list[int]) -> dict:
+    """Count a run's results for the given questions. Failed requests and invalid answers count as wrong.
+
+    Answers to other questions in the same run, such as a larger sample asked earlier, are left out.
+    """
+    total = len(question_ids)
+    asked = [records[question_id] for question_id in question_ids if question_id in records]
     correct = sum(record["prediction"] == record["correct_answer"] for record in asked)
     answered = [record for record in asked if record["error"] is None]
     return {
@@ -320,7 +364,7 @@ def summarize_answers(records: dict[int, dict], total: int) -> dict:
         "asked": len(asked),
         "failed": len(asked) - len(answered),
         "invalid": sum(record["prediction"] is None for record in answered),
-        "cut_off": sum(record["done_reason"] == "length" for record in answered),
+        "cut_off": sum(record["done_reason"] in ("length", "repeat_limit") for record in answered),
         "last_letter": sum(record["extraction"] == "last_letter" for record in answered),
         "not_asked": total - len(asked),
         "correct": correct,
@@ -369,6 +413,7 @@ def run_experiment(
         temporary.replace(manifest_path)
     answers_path = folder / "answers.jsonl"
     records = read_answers(answers_path)
+    question_ids = [question["question_id"] for question in questions]
 
     not_asked = [question for question in questions if question["question_id"] not in records]
     failed = [
@@ -376,13 +421,24 @@ def run_experiment(
         for question in questions
         if question["question_id"] in records and records[question["question_id"]]["error"] is not None
     ]
-    to_retry = failed if retry_failed else []
+    # Replies Ollama broke (no done_reason and no error), saved before such replies were asked again.
+    broken = [
+        question
+        for question in questions
+        if question["question_id"] in records
+        and records[question["question_id"]]["error"] is None
+        and records[question["question_id"]]["done_reason"] is None
+    ]
+    to_retry = broken + (failed if retry_failed else [])
     print(
-        f"Experiment {manifest['experiment']}, run {run_id}: {len(questions) - len(not_asked) - len(failed)} done, "
-        f"{len(not_asked)} not asked, {len(failed)} failed" + (" and will be retried." if retry_failed else ".")
+        f"Experiment {manifest['experiment']}, run {run_id}: "
+        f"{len(questions) - len(not_asked) - len(failed) - len(broken)} done, "
+        f"{len(not_asked)} not asked, {len(failed)} failed" + (" and will be retried" if retry_failed else "")
+        + (f", {len(broken)} broken by Ollama and will be asked again." if broken else ".")
     )
 
     client = ollama.Client(host=host, timeout=REQUEST_TIMEOUT)
+    options = generation_options(params, manifest["thinking"])
     consecutive_failures = 0
     empty_reply = {"response": None, "thinking": None, "prompt_tokens": None, "output_tokens": None, "done_reason": None}
     with open(answers_path, "a", encoding="utf-8") as answers_file:
@@ -390,7 +446,7 @@ def run_experiment(
             started = time.perf_counter()
             try:
                 reply = ask_model(
-                    client, manifest["model"], make_prompt(question), params, template["stop"], manifest["thinking"]
+                    client, manifest["model"], make_prompt(question), params, manifest["thinking"], template.get("stop")
                 )
                 error = None
             except Exception as exception:
@@ -398,14 +454,16 @@ def run_experiment(
                 error = f"{type(exception).__name__}: {exception}"[:500]
             if (
                 reply["prompt_tokens"] is not None
-                and reply["prompt_tokens"] + params["num_predict"] > params["num_ctx"] - CONTEXT_MARGIN
+                and reply["prompt_tokens"] + options["num_predict"] > options["num_ctx"] - CONTEXT_MARGIN
             ):
                 raise RuntimeError(
                     f"Question {question['question_id']} has a {reply['prompt_tokens']}-token prompt, so it and a "
-                    f"{params['num_predict']}-token answer don't fit in {params['num_ctx']} tokens of context. "
+                    f"{options['num_predict']}-token answer don't fit in {options['num_ctx']} tokens of context. "
                     "Add a params version with a larger num_ctx."
                 )
-            prediction, extraction = parse_answer(reply["response"], template["answer_patterns"])
+            prediction, extraction = parse_answer(
+                reply["response"], template["answer_patterns"], finished=reply["done_reason"] == "stop"
+            )
             record = {
                 "question_id": question["question_id"],
                 "category": question["category"],
@@ -425,10 +483,10 @@ def run_experiment(
             answers_file.flush()
             records[question["question_id"]] = record
 
-            summary = summarize_answers(records, len(questions))
+            summary = summarize_answers(records, question_ids)
             if (position + 1) % PROGRESS_EVERY == 0:
                 print(
-                    f"{len(records)} / {len(questions)} questions, accuracy {summary['accuracy']:.2%}, "
+                    f"{summary['asked']} / {len(questions)} questions, accuracy {summary['accuracy']:.2%}, "
                     f"{summary['invalid']} invalid, {summary['cut_off']} cut off"
                 )
 
@@ -439,13 +497,13 @@ def run_experiment(
                         f"Stopped after {consecutive_failures} failures in a row. Last error: {error}. "
                         "Fix the problem, then run again with retry_failed=True to ask the failed questions again."
                     )
-                if len(records) == MIN_ACCURACY_AFTER and summary["accuracy"] < MIN_ACCURACY:
+                if summary["asked"] == MIN_ACCURACY_AFTER and summary["accuracy"] < MIN_ACCURACY:
                     raise RuntimeError(
-                        f"Accuracy is {summary['accuracy']:.2%} after {len(records)} questions, which suggests "
+                        f"Accuracy is {summary['accuracy']:.2%} after {summary['asked']} questions, which suggests "
                         "something is broken. Saved answers are kept; running again continues past this check."
                     )
 
-    summary = {"run_id": run_id, **summarize_answers(records, len(questions))}
+    summary = {"run_id": run_id, **summarize_answers(records, question_ids)}
     print(f"Finished: {summary}")
     return summary
 

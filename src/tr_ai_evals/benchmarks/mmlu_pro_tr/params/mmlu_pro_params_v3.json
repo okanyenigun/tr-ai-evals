@@ -1,0 +1,8 @@
+{
+  "temperature": 0,
+  "num_predict": 4096,
+  "num_ctx": 10240,
+  "think": true,
+  "thinking_num_predict": 16384,
+  "thinking_num_ctx": 22528
+}
