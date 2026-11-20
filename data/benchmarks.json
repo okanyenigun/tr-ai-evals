@@ -5,5 +5,13 @@
       "TR": "Test 1: Üniversiteye Giriş Sınavı",
       "EN": "Test 1: Turkish University Entrance Exam"
     }
+  },
+  "mmlu_tr": {
+    "directory": "mmlu_tr",
+    "unit": "subject",
+    "titles": {
+      "TR": "Test 2: MMLU-TR (çevrilmiş MMLU, İngilizce karşılaştırmalı)",
+      "EN": "Test 2: MMLU-TR (translated MMLU, with English baseline)"
+    }
   }
 }

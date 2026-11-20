@@ -3,12 +3,12 @@
     "Experiment": 1,
     "Model": "gemma4:31b",
     "Questions": 4858,
-    "Correct": 4504,
-    "Incorrect": 354,
-    "Invalid / missing": 35,
-    "Accuracy": 0.9271305063812268,
-    "Valid-answer rate": 0.9927953890489913,
-    "Accuracy among valid predictions": 0.9338585942359527
+    "Correct": 4478,
+    "Incorrect": 380,
+    "Invalid / missing": 77,
+    "Accuracy": 0.9217785096747633,
+    "Valid-answer rate": 0.984149855907781,
+    "Accuracy among valid predictions": 0.9366241372097888
   },
   {
     "Experiment": 1,

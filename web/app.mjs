@@ -1,11 +1,13 @@
-import { text, courseLabel, headerLabel } from './i18n.mjs';
-import { buildTable, cellText, defaultFilters, experimentColumn, RATE_COLUMNS, sortColumns, toCSV } from './results.mjs';
+import { TEXT, text, courseLabel, headerLabel } from './i18n.mjs';
+import { buildTable, cellText, defaultFilters, experimentColumn, RATE_COLUMNS, runLabel, sortColumns, toCSV } from './results.mjs';
 
 const $ = id => document.getElementById(id);
 const state = { language: 'TR', benchmark: '', tab: 'overall', catalog: {}, data: null, loading: true, error: false, filters: { overall: defaultFilters('overall'), course: defaultFilters('course') } };
 const cache = new Map();
 let requestNumber = 0;
-const t = (key, values) => text(state.language, key, values);
+// A benchmark grouped by subject rather than course uses the "_subject" version of a text, where there is one.
+const unit = () => state.catalog[state.benchmark]?.unit ?? 'course';
+const t = (key, values) => text(state.language, TEXT[state.language][`${key}_${unit()}`] ? `${key}_${unit()}` : key, values);
 const currentFilters = () => state.filters[state.tab];
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -91,10 +93,10 @@ function renderControls() {
   options($('order'), [[t('descending'), 'desc'], [t('ascending'), 'asc']], filters.direction);
   $('minimum').value = filters.minimum; $('minimum-number').value = filters.minimum;
   if (!state.data) return;
-  multiFilter('model-filter', 'models', 'models', state.data.overall.map(row => [row.Model, row.Model]));
+  multiFilter('model-filter', 'models', 'models', [...new Set(state.data.overall.map(row => row.Model))].map(model => [model, model]));
   multiFilter('course-filter', 'courses', 'courses', state.data.course.map(row => [courseLabel(row.Course, state.language), row.Course]));
-  const modelLabels = new Map(state.data.overall.map(row => [experimentColumn(row), row.Model]));
-  options($('sort'), sortColumns(state.data, state.tab).map(key => [state.tab === 'course' && modelLabels.has(key) ? modelLabels.get(key) : headerLabel(key, state.language, RATE_COLUMNS.has(key)), key]), filters.sort);
+  const modelLabels = new Map(state.data.overall.map(row => [experimentColumn(row), runLabel(row)]));
+  options($('sort'), sortColumns(state.data, state.tab).map(key => [state.tab === 'course' && modelLabels.has(key) ? modelLabels.get(key) : headerLabel(key, state.language, RATE_COLUMNS.has(key), state.data.unit), key]), filters.sort);
 }
 function renderTable() {
   const table = $('results');
@@ -144,7 +146,7 @@ async function selectBenchmark(id) {
       const directory = state.catalog[id].directory.split('/').map(encodeURIComponent).join('/');
       const [overall, course] = await Promise.all([fetchJSON(`${directory}/overall_comparison.json`), fetchJSON(`${directory}/course_accuracy_comparison.json`)]);
       if (!Array.isArray(overall) || !overall.length || !Array.isArray(course) || !course.length) throw new Error('Empty or invalid results.');
-      cache.set(id, { overall, course });
+      cache.set(id, { overall, course, unit: state.catalog[id].unit ?? 'course' });
     }
     if (request !== requestNumber) return;
     state.data = cache.get(id);
