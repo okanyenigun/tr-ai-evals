@@ -3,18 +3,35 @@
 Usage: uv run src/tr_ai_evals/benchmarks/university_entrance/export_space_data.py
 
 Writes overall_comparison.json and course_accuracy_comparison.json to data/university_entrance/
-at the repository root. Invalid answers count as incorrect, as in the benchmark report.
+at the repository root. Invalid answers count as incorrect, and each question is scored on its first
+record, as in the benchmark report: one run file also holds later records left by an earlier version
+of the code, which aren't scored.
 """
 
 import json
 from pathlib import Path
 
-from funcs import load_experiment, load_train_data
+from funcs import EXPERIMENTS_DIR, load_train_data
 
 EXPERIMENT = 1
 DATASET_NAME = "tr_uni_exam_questions"
 DATASET_VERSION = "v1"
 OUTPUT_DIR = Path(__file__).resolve().parents[4] / "data" / "university_entrance"
+
+
+def first_records(experiment: int) -> list[tuple[dict, dict]]:
+    """Return (manifest, {question id: first record}) for every run in an experiment."""
+    runs = []
+    for manifest_path in sorted((EXPERIMENTS_DIR / f"experiment_{experiment}").glob("*/manifest.json")):
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        first = {}
+        with open(manifest_path.parent / "answers.jsonl", encoding="utf-8") as answers:
+            for line in answers:
+                if line.strip():
+                    record = json.loads(line)
+                    first.setdefault(record["question_id"], record)
+        runs.append((manifest, first))
+    return runs
 
 
 def is_correct(record: dict) -> bool:
@@ -29,13 +46,10 @@ def main() -> None:
     course_of = {question["id"]: question["course"] for question in questions}
 
     runs = []
-    for manifest, records in load_experiment(EXPERIMENT).values():
-        if manifest["dataset"]["version"] != DATASET_VERSION or len(records) < len(
-            questions
-        ):
+    for manifest, by_id in first_records(EXPERIMENT):
+        if manifest["dataset"]["version"] != DATASET_VERSION or len(by_id) < len(questions):
             print(f"Skipping {manifest['model']}: not a complete {DATASET_VERSION} run.")
             continue
-        by_id = {record["question_id"]: record for record in records}
         total = len(by_id)
         correct = sum(map(is_correct, by_id.values()))
         valid = sum(record["llm_answer"] is not None for record in by_id.values())

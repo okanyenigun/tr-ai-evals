@@ -5,7 +5,10 @@ export function defaultFilters(tab) {
   return { models: [], courses: [], minimum: 0, sort: tab === 'overall' ? 'Accuracy' : 'Course', direction: tab === 'overall' ? 'desc' : 'asc' };
 }
 export function experimentColumn(row) {
-  return `Exp ${row.Experiment}: ${row.Model}`;
+  return row.Language ? `Exp ${row.Experiment} (${row.Language}): ${row.Model}` : `Exp ${row.Experiment}: ${row.Model}`;
+}
+export function runLabel(row) {
+  return row.Language ? `${row.Model} (${row.Language})` : row.Model;
 }
 export function sortColumns(data, tab) {
   return tab === 'overall'
@@ -30,10 +33,12 @@ export function buildTable(data, tab, filters, language) {
       av = courseLabel(av, language); bv = courseLabel(bv, language);
     }
     const comparison = typeof av === 'number' && typeof bv === 'number' ? av - bv : collator.compare(String(av), String(bv));
-    return filters.direction === 'asc' ? comparison : -comparison;
+    // Runs in different languages stay in their own groups, Turkish first, unless sorted by experiment or language.
+    const grouped = tab === 'overall' && a.Language !== undefined && !['Experiment', 'Language'].includes(filters.sort);
+    return (grouped && a.Experiment - b.Experiment) || (filters.direction === 'asc' ? comparison : -comparison);
   });
   return {
-    columns: columns.map(key => ({ key, label: headerLabel(key, language, rates.has(key)), rate: rates.has(key), numeric: key !== 'Model' && key !== 'Course' })),
+    columns: columns.map(key => ({ key, label: headerLabel(key, language, rates.has(key), data.unit), rate: rates.has(key), numeric: !['Model', 'Course', 'Language'].includes(key) })),
     rows: rows.map(row => columns.map(key => key === 'Course' ? courseLabel(row[key], language) : row[key])),
   };
 }

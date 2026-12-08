@@ -5,5 +5,29 @@
       "TR": "Test 1: Üniversiteye Giriş Sınavı",
       "EN": "Test 1: Turkish University Entrance Exam"
     }
+  },
+  "mmlu_tr": {
+    "directory": "mmlu_tr",
+    "unit": "subject",
+    "titles": {
+      "TR": "Test 2: MMLU-TR (çevrilmiş MMLU, İngilizce karşılaştırmalı)",
+      "EN": "Test 2: MMLU-TR (translated MMLU, with English baseline)"
+    }
+  },
+  "mmlu_pro_tr": {
+    "directory": "mmlu_pro_tr",
+    "unit": "category",
+    "titles": {
+      "TR": "Test 3: MMLU-Pro-TR (9 model, 1.203 soruluk örneklem)",
+      "EN": "Test 3: MMLU-Pro-TR (9 models, 1,203-question sample)"
+    }
+  },
+  "mmlu_pro_tr_full": {
+    "directory": "mmlu_pro_tr_full",
+    "unit": "category",
+    "titles": {
+      "TR": "Test 3: MMLU-Pro-TR (6 model, 12.032 sorunun tamamı)",
+      "EN": "Test 3: MMLU-Pro-TR (6 models, all 12,032 questions)"
+    }
   }
 }

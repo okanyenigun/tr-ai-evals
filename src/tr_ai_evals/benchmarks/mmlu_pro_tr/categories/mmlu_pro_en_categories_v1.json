@@ -1,0 +1,16 @@
+{
+  "biology": "biology",
+  "business": "business",
+  "chemistry": "chemistry",
+  "computer science": "computer science",
+  "economics": "economics",
+  "engineering": "engineering",
+  "health": "health",
+  "history": "history",
+  "law": "law",
+  "math": "math",
+  "other": "other",
+  "philosophy": "philosophy",
+  "physics": "physics",
+  "psychology": "psychology"
+}

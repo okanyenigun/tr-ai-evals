@@ -1,0 +1,8 @@
+{
+  "repo": "yeniguno/mmlu-pro-tr",
+  "revision": "2f061dfe9df96af0fc4d94e6e75f29a4d41f878d",
+  "num_rows": {
+    "validation": 70,
+    "test": 12032
+  }
+}
