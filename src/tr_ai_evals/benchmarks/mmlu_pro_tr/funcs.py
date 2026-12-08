@@ -25,11 +25,15 @@ import hashlib
 import json
 import os
 import platform
+import queue
 import random
 import re
+import socket
 import subprocess
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
@@ -37,6 +41,7 @@ from pathlib import Path
 import httpx
 import ollama
 from datasets import load_dataset
+from polyollama import OllamaServer
 
 HERE = Path(__file__).parent
 EXPERIMENTS_DIR = HERE / "experiments"
@@ -73,6 +78,18 @@ CONTEXT_MARGIN = 64
 REQUEST_TIMEOUT = 1800
 BROKEN_REPLY_ATTEMPTS = 3
 PROGRESS_EVERY = 100
+# Parallel runs start extra Ollama servers from this port up.
+FIRST_SERVER_PORT = 11435
+# GPU memory (MiB) left free when deciding whether one more server fits.
+GPU_MEMORY_MARGIN = 2048
+# Each server's llama-server keeps recent prompts in RAM to reuse their shared start, 8 GB by default.
+# Ten servers at the default ran a 46 GB machine out of memory, so each is capped at this (MiB).
+PROMPT_CACHE_RAM = 2048
+# System RAM (MiB) left free for everything else when deciding whether one more server fits.
+RAM_MARGIN = 8192
+# Where the Ollama system service on Linux keeps its models. Extra servers must use the same models,
+# or they would see different (or no) copies.
+SYSTEM_MODELS_DIR = Path("/usr/share/ollama/.ollama/models")
 
 
 def short_hash(value) -> str:
@@ -148,6 +165,34 @@ def order_questions(questions: list[dict], round_size: int = 50, seed: int = 0) 
             ordered.extend(by_category[category][start : start + round_size])
         start += round_size
     return ordered
+
+
+def stratum(question: dict) -> tuple[str, str]:
+    """A question's group for sampling: its category and its source (MMLU, STEM website, TheoremQA, SciBench)."""
+    return question["category"], question["src"].split("-")[0]
+
+
+def stratified_sample(questions: list[dict], fraction: float, seed: int = 0) -> list[dict]:
+    """Return the same fraction of every category and source group, chosen at random, in the given order.
+
+    Every group keeps its share of the full set, so the sample has the same mix of categories and
+    sources and its accuracy estimates the full set's. Each group gets fraction × its size questions,
+    rounded down; the questions left to reach round(fraction × all questions) go to the groups with
+    the largest remainders. The same questions, fraction and seed always give the same sample, and the
+    two languages give the same question ids.
+    """
+    groups = defaultdict(list)
+    for question in questions:
+        groups[stratum(question)].append(question["question_id"])
+    quotas = {group: fraction * len(ids) for group, ids in groups.items()}
+    counts = {group: int(quota) for group, quota in quotas.items()}
+    left = round(fraction * len(questions)) - sum(counts.values())
+    for group in sorted(quotas, key=lambda group: (counts[group] - quotas[group], group))[:left]:
+        counts[group] += 1
+    chosen = set()
+    for group, ids in sorted(groups.items()):
+        chosen.update(random.Random(f"{seed}-{group[0]}-{group[1]}").sample(sorted(ids), counts[group]))
+    return [question for question in questions if question["question_id"] in chosen]
 
 
 def question_block(template: dict, row: dict, with_answer: bool = True) -> str:
@@ -372,14 +417,132 @@ def summarize_answers(records: dict[int, dict], question_ids: list[int]) -> dict
     }
 
 
+def gpu_free_memory() -> int:
+    """Return the free memory of the first GPU in MiB, as nvidia-smi reports it."""
+    output = subprocess.run(
+        ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    return int(output.split()[0])
+
+
+def ram_available() -> int:
+    """Return the system RAM available for new work in MiB, as the kernel estimates it."""
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) // 1024
+    raise RuntimeError("MemAvailable is missing from /proc/meminfo.")
+
+
+def unload_models(host: str | None = None) -> None:
+    """Unload every model from an Ollama server, freeing its GPU memory."""
+    client = ollama.Client(host=host)
+    for loaded in client.ps().models:
+        client.generate(model=loaded.model, prompt="", keep_alive=0)
+
+
+def _free_port(start: int) -> int:
+    for port in range(start, start + 1000):
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", port)) != 0:
+                return port
+    raise RuntimeError(f"No free port from {start} to {start + 999}.")
+
+
+@contextmanager
+def _server_environment():
+    """Give the servers started inside this block the system service's models and settings."""
+    settings = {
+        "OLLAMA_KEEP_ALIVE": "-1",  # keep the model loaded until the server stops
+        "OLLAMA_MAX_LOADED_MODELS": "1",
+        "OLLAMA_NOPRUNE": "1",  # the system models folder is read-only for us; don't try to clean it
+        "LLAMA_ARG_CACHE_RAM": str(PROMPT_CACHE_RAM),  # read by the llama-server each server starts
+    }
+    if "OLLAMA_MODELS" not in os.environ and SYSTEM_MODELS_DIR.exists():
+        settings["OLLAMA_MODELS"] = str(SYSTEM_MODELS_DIR)
+    # Other Ollama settings from the terminal (flash attention, cache type...) would make these servers
+    # run the model differently from the system service, which has none, so they are left out.
+    dropped = [key for key in os.environ if key.startswith("OLLAMA_") and key not in settings]
+    saved = {key: os.environ.get(key) for key in [*settings, *dropped]}
+    for key in dropped:
+        del os.environ[key]
+    os.environ.update(settings)
+    try:
+        yield
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+@contextmanager
+def ollama_servers(model: str, num_ctx: int, max_servers: int, model_digest: str | None = None, spare: int = 0):
+    """Start as many Ollama servers as fit in GPU memory and RAM, each with the model loaded; yield their URLs.
+
+    Servers start one at a time. Each loads the model with the run's context length, and another
+    starts only while the GPU has room for one more copy plus GPU_MEMORY_MARGIN, and the RAM has room
+    for one more server, every server's prompt cache at its PROMPT_CACHE_RAM limit, plus RAM_MARGIN.
+    A server that can't hold the whole model on the GPU is stopped, so no answer comes from a model
+    partly on the CPU. When memory is what stops more servers starting, spare more are stopped, to
+    leave room. Each server answers one request at a time. Start these inside polyollama's MPSContext
+    so the servers share the GPU at the same time instead of taking turns. All servers stop when the
+    block ends.
+    """
+    servers = []
+    gpu_per_server = 0
+    ram_per_server = 0  # a server and its model, before its prompt cache grows
+    memory_full = False
+    try:
+        with _server_environment():
+            while len(servers) < max_servers:
+                gpu_before, ram_before = gpu_free_memory(), ram_available()
+                # The prompt caches of the servers already running can still grow to their limit.
+                ram_needed = ram_per_server + (len(servers) + 1) * PROMPT_CACHE_RAM + RAM_MARGIN
+                if servers and (gpu_before < gpu_per_server + GPU_MEMORY_MARGIN or ram_before < ram_needed):
+                    memory_full = True
+                    break
+                server = OllamaServer(port=_free_port(FIRST_SERVER_PORT), startup_timeout=60)
+                server.start()
+                servers.append(server)
+                client = ollama.Client(host=server.url, timeout=REQUEST_TIMEOUT)
+                if model_digest is not None and get_model_digest(model, host=server.url) != model_digest:
+                    raise RuntimeError(f"The server at {server.url} has a different copy of {model}.")
+                client.generate(model=model, prompt="", options={"num_ctx": num_ctx})
+                loaded = next(m for m in client.ps().models if m.model == model or m.name == model)
+                if loaded.size_vram < loaded.size:
+                    memory_full = True
+                    if len(servers) == 1:
+                        print(f"Warning: {model} doesn't fit on the GPU; part of it runs on the CPU.")
+                        break
+                    servers.pop().stop()
+                    break
+                gpu_per_server = max(gpu_per_server, gpu_before - gpu_free_memory())
+                ram_per_server = max(ram_per_server, ram_before - ram_available())
+            fitted = len(servers)
+            while memory_full and spare and len(servers) > max(1, fitted - spare):
+                servers.pop().stop()
+        print(
+            f"{len(servers)} Ollama server(s) for {model} ({fitted} fit), each about {gpu_per_server / 1024:.1f} GB "
+            f"of GPU memory and {(ram_per_server + PROMPT_CACHE_RAM) / 1024:.1f} GB of RAM at most.",
+            flush=True,
+        )
+        yield [server.url for server in servers]
+    finally:
+        for server in servers:
+            server.stop()
+
+
 def run_experiment(
     manifest: dict,
     questions: list[dict],
     make_prompt,
     params: dict,
     template: dict,
-    host: str | None = None,
+    hosts: list[str] | None = None,
     retry_failed: bool = False,
+    folder: Path | None = None,
 ) -> dict:
     """Ask every question, saving each answer as it arrives; a re-run continues where this one stopped.
 
@@ -392,9 +555,15 @@ def run_experiment(
     A failed request (an error, such as Ollama being down) keeps its failure and counts as wrong;
     pass retry_failed=True to ask it again. An invalid answer is the model's answer and is never
     asked again.
+
+    hosts are the Ollama servers to use (None: the default server). With several, each one answers one
+    question at a time and they all work at once; answers are saved in the order they finish, to the
+    same run. Each record's "servers" says how many shared the GPU, as "seconds" grows with it.
+
+    folder replaces the run's usual folder, for checks that must stay apart from the benchmark's runs.
     """
     run_id = generate_run_id(manifest)
-    folder = EXPERIMENTS_DIR / f"experiment_{manifest['experiment']}" / run_id
+    folder = folder or EXPERIMENTS_DIR / f"experiment_{manifest['experiment']}" / run_id
     folder.mkdir(parents=True, exist_ok=True)
     manifest_path = folder / "manifest.json"
     if manifest_path.exists():
@@ -437,71 +606,92 @@ def run_experiment(
         + (f", {len(broken)} broken by Ollama and will be asked again." if broken else ".")
     )
 
-    client = ollama.Client(host=host, timeout=REQUEST_TIMEOUT)
+    hosts = hosts or [None]
+    clients = queue.Queue()
+    for host in hosts:
+        clients.put(ollama.Client(host=host, timeout=REQUEST_TIMEOUT))
     options = generation_options(params, manifest["thinking"])
-    consecutive_failures = 0
     empty_reply = {"response": None, "thinking": None, "prompt_tokens": None, "output_tokens": None, "done_reason": None}
-    with open(answers_path, "a", encoding="utf-8") as answers_file:
-        for position, question in enumerate(not_asked + to_retry):
-            started = time.perf_counter()
-            try:
-                reply = ask_model(
-                    client, manifest["model"], make_prompt(question), params, manifest["thinking"], template.get("stop")
-                )
-                error = None
-            except Exception as exception:
-                reply = empty_reply
-                error = f"{type(exception).__name__}: {exception}"[:500]
-            if (
-                reply["prompt_tokens"] is not None
-                and reply["prompt_tokens"] + options["num_predict"] > options["num_ctx"] - CONTEXT_MARGIN
-            ):
-                raise RuntimeError(
-                    f"Question {question['question_id']} has a {reply['prompt_tokens']}-token prompt, so it and a "
-                    f"{options['num_predict']}-token answer don't fit in {options['num_ctx']} tokens of context. "
-                    "Add a params version with a larger num_ctx."
-                )
-            prediction, extraction = parse_answer(
-                reply["response"], template["answer_patterns"], finished=reply["done_reason"] == "stop"
+
+    def ask(question: dict) -> tuple[dict, dict, str | None, float]:
+        # Each server has one request at a time: take a free one, give it back when done.
+        client = clients.get()
+        started = time.perf_counter()
+        try:
+            reply = ask_model(
+                client, manifest["model"], make_prompt(question), params, manifest["thinking"], template.get("stop")
             )
-            record = {
-                "question_id": question["question_id"],
-                "category": question["category"],
-                "response": reply["response"],
-                "thinking": reply["thinking"],
-                "prediction": prediction,
-                "extraction": extraction,
-                "correct_answer": question["answer"],
-                "options": len(question["options"]),
-                "prompt_tokens": reply["prompt_tokens"],
-                "output_tokens": reply["output_tokens"],
-                "done_reason": reply["done_reason"],
-                "error": error,
-                "seconds": round(time.perf_counter() - started, 3),
-            }
-            answers_file.write(json.dumps(record, ensure_ascii=False) + "\n")
-            answers_file.flush()
-            records[question["question_id"]] = record
+            error = None
+        except Exception as exception:
+            reply = empty_reply
+            error = f"{type(exception).__name__}: {exception}"[:500]
+        finally:
+            clients.put(client)
+        return question, reply, error, round(time.perf_counter() - started, 3)
 
-            summary = summarize_answers(records, question_ids)
-            if (position + 1) % PROGRESS_EVERY == 0:
-                print(
-                    f"{summary['asked']} / {len(questions)} questions, accuracy {summary['accuracy']:.2%}, "
-                    f"{summary['invalid']} invalid, {summary['cut_off']} cut off"
+    retried = {question["question_id"] for question in to_retry}
+    consecutive_failures = 0
+    # Questions are handed out in order, so a stopped run is still close to an even sample.
+    executor = ThreadPoolExecutor(max_workers=len(hosts))
+    try:
+        futures = [executor.submit(ask, question) for question in not_asked + to_retry]
+        with open(answers_path, "a", encoding="utf-8") as answers_file:
+            for position, future in enumerate(as_completed(futures)):
+                question, reply, error, seconds = future.result()
+                if (
+                    reply["prompt_tokens"] is not None
+                    and reply["prompt_tokens"] + options["num_predict"] > options["num_ctx"] - CONTEXT_MARGIN
+                ):
+                    raise RuntimeError(
+                        f"Question {question['question_id']} has a {reply['prompt_tokens']}-token prompt, so it and a "
+                        f"{options['num_predict']}-token answer don't fit in {options['num_ctx']} tokens of context. "
+                        "Add a params version with a larger num_ctx."
+                    )
+                prediction, extraction = parse_answer(
+                    reply["response"], template["answer_patterns"], finished=reply["done_reason"] == "stop"
                 )
+                record = {
+                    "question_id": question["question_id"],
+                    "category": question["category"],
+                    "response": reply["response"],
+                    "thinking": reply["thinking"],
+                    "prediction": prediction,
+                    "extraction": extraction,
+                    "correct_answer": question["answer"],
+                    "options": len(question["options"]),
+                    "prompt_tokens": reply["prompt_tokens"],
+                    "output_tokens": reply["output_tokens"],
+                    "done_reason": reply["done_reason"],
+                    "error": error,
+                    "seconds": seconds,
+                    "servers": len(hosts),
+                }
+                answers_file.write(json.dumps(record, ensure_ascii=False) + "\n")
+                answers_file.flush()
+                records[question["question_id"]] = record
 
-            consecutive_failures = consecutive_failures + 1 if error else 0
-            if position < len(not_asked):
-                if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-                    raise RuntimeError(
-                        f"Stopped after {consecutive_failures} failures in a row. Last error: {error}. "
-                        "Fix the problem, then run again with retry_failed=True to ask the failed questions again."
+                summary = summarize_answers(records, question_ids)
+                if (position + 1) % PROGRESS_EVERY == 0:
+                    print(
+                        f"{summary['asked']} / {len(questions)} questions, accuracy {summary['accuracy']:.2%}, "
+                        f"{summary['invalid']} invalid, {summary['cut_off']} cut off"
                     )
-                if summary["asked"] == MIN_ACCURACY_AFTER and summary["accuracy"] < MIN_ACCURACY:
-                    raise RuntimeError(
-                        f"Accuracy is {summary['accuracy']:.2%} after {summary['asked']} questions, which suggests "
-                        "something is broken. Saved answers are kept; running again continues past this check."
-                    )
+
+                consecutive_failures = consecutive_failures + 1 if error else 0
+                if question["question_id"] not in retried:
+                    if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                        raise RuntimeError(
+                            f"Stopped after {consecutive_failures} failures in a row. Last error: {error}. "
+                            "Fix the problem, then run again with retry_failed=True to ask the failed questions again."
+                        )
+                    if summary["asked"] == MIN_ACCURACY_AFTER and summary["accuracy"] < MIN_ACCURACY:
+                        raise RuntimeError(
+                            f"Accuracy is {summary['accuracy']:.2%} after {summary['asked']} questions, which suggests "
+                            "something is broken. Saved answers are kept; running again continues past this check."
+                        )
+    finally:
+        # On a stop, questions not started yet are dropped; ones in progress end with their servers.
+        executor.shutdown(wait=False, cancel_futures=True)
 
     summary = {"run_id": run_id, **summarize_answers(records, question_ids)}
     print(f"Finished: {summary}")

@@ -19,3 +19,4 @@ src/tr_ai_evals/benchmarks/*/experiments/
 
 # Private work, such as dataset translation
 private/
+docs/blog

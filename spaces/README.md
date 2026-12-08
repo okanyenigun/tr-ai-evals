@@ -21,3 +21,7 @@ opens in Turkish and also supports English.
   exams held in 2006–2017
 - **Test 2: MMLU-TR:** 14,042 questions machine-translated from MMLU, across 57 subjects,
   with the English originals as a baseline for five models
+- **Test 3: MMLU-Pro-TR:** 12,032 harder questions with up to ten options, machine-translated
+  from MMLU-Pro across 14 categories and answered step by step, with the English originals as a
+  baseline. Two tables: all 9 models on a 1,203-question stratified sample, and the 6 models
+  that answered every question

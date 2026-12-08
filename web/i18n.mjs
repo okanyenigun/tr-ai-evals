@@ -37,7 +37,14 @@ export const TEXT = {
     "courses_help_subject": "Tüm konuları dahil etmek için boş bırakın.",
     "all_courses_subject": "Tüm konular",
     "sort_courses_subject": "Konuları sırala",
-    "sort_courses_help_subject": "Konuları bir modelin doğruluğuna göre sıralamak için modeli seçin."
+    "sort_courses_help_subject": "Konuları bir modelin doğruluğuna göre sıralamak için modeli seçin.",
+    "stats_category": "{models} sonuç · {questions} soru · {courses} kategori",
+    "course_accuracy_category": "Kategori bazında doğruluk",
+    "courses_category": "Kategoriler",
+    "courses_help_category": "Tüm kategorileri dahil etmek için boş bırakın.",
+    "all_courses_category": "Tüm kategoriler",
+    "sort_courses_category": "Kategorileri sırala",
+    "sort_courses_help_category": "Kategorileri bir modelin doğruluğuna göre sıralamak için modeli seçin."
   },
   "EN": {
     "benchmark": "Benchmark",
@@ -77,7 +84,14 @@ export const TEXT = {
     "courses_help_subject": "Leave empty to include all subjects.",
     "all_courses_subject": "All subjects",
     "sort_courses_subject": "Sort subjects by",
-    "sort_courses_help_subject": "Choose a model to sort subjects by its accuracy."
+    "sort_courses_help_subject": "Choose a model to sort subjects by its accuracy.",
+    "stats_category": "{models} runs · {questions} questions · {courses} categories",
+    "course_accuracy_category": "Category accuracy",
+    "courses_category": "Categories",
+    "courses_help_category": "Leave empty to include all categories.",
+    "all_courses_category": "All categories",
+    "sort_courses_category": "Sort categories by",
+    "sort_courses_help_category": "Choose a model to sort categories by its accuracy."
   }
 };
 
@@ -200,7 +214,20 @@ export const COURSE_LABELS = {
   "sociology": ["Sosyoloji", "Sociology"],
   "us_foreign_policy": ["ABD dış politikası", "Us foreign policy"],
   "virology": ["Viroloji", "Virology"],
-  "world_religions": ["Dünya dinleri", "World religions"]
+  "world_religions": ["Dünya dinleri", "World religions"],
+  "biology": ["Biyoloji", "Biology"],
+  "business": ["İşletme", "Business"],
+  "chemistry": ["Kimya", "Chemistry"],
+  "computer science": ["Bilgisayar bilimi", "Computer science"],
+  "economics": ["Ekonomi", "Economics"],
+  "engineering": ["Mühendislik", "Engineering"],
+  "health": ["Sağlık", "Health"],
+  "history": ["Tarih", "History"],
+  "law": ["Hukuk", "Law"],
+  "math": ["Matematik", "Math"],
+  "other": ["Çeşitli konular", "Other"],
+  "physics": ["Fizik", "Physics"],
+  "psychology": ["Psikoloji", "Psychology"]
 };
 
 export function text(language, key, values = {}) {
@@ -213,6 +240,7 @@ export function courseLabel(course, language) {
 
 export function headerLabel(column, language, rate = false, unit = "course") {
   if (column === "Course" && unit === "subject") return language === "TR" ? "Konu" : "Subject";
+  if (column === "Course" && unit === "category") return language === "TR" ? "Kategori" : "Category";
   let label = language === "TR" ? (HEADERS_TR[column] ?? column.replace(/^Exp /, "Deney ")) : column;
   return label + (rate ? " (%)" : "");
 }

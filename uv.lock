@@ -2116,6 +2116,15 @@ wheels = [
 ]
 
 [[package]]
+name = "polyollama"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/a4/69c79fc5424ce0f4ec9e55cdfa358dfbaa7c26523378242a7271e9c8858d/polyollama-0.2.0.tar.gz", hash = "sha256:ef8bf8877596c52eda5af170dbf513820d0312a19e542e9d3d45c15bfd046807", size = 8865, upload-time = "2026-05-05T14:19:04.695Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/aa/b2/f0a9ba3d3abd6f3c26521f51a84905cbc531d32feee5d4206695cdf9a569/polyollama-0.2.0-py3-none-any.whl", hash = "sha256:9b09486e5e1c1a139e7c8351b72abef540ca9eb7f54ad2a0fa55511702073511", size = 10743, upload-time = "2026-05-05T14:19:03.736Z" },
+]
+
+[[package]]
 name = "prometheus-client"
 version = "0.26.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3046,6 +3055,7 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "ollama" },
     { name = "pandas" },
+    { name = "polyollama" },
     { name = "tqdm" },
 ]
 
@@ -3064,6 +3074,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1.8.3" },
     { name = "ollama", specifier = ">=0.6.3" },
     { name = "pandas", specifier = ">=3.0.6,<4" },
+    { name = "polyollama", specifier = ">=0.2.0" },
     { name = "tqdm", specifier = ">=4.70.1" },
 ]
 
