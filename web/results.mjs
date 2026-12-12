@@ -1,6 +1,6 @@
 import { courseLabel, headerLabel } from './i18n.mjs';
 
-export const RATE_COLUMNS = new Set(['Accuracy', 'Valid-answer rate', 'Accuracy among valid predictions']);
+export const RATE_COLUMNS = new Set(['Accuracy', 'Valid-answer rate', 'Accuracy among valid predictions', 'Cut-off rate']);
 export function defaultFilters(tab) {
   return { models: [], courses: [], minimum: 0, sort: tab === 'overall' ? 'Accuracy' : 'Course', direction: tab === 'overall' ? 'desc' : 'asc' };
 }
@@ -38,7 +38,7 @@ export function buildTable(data, tab, filters, language) {
     return (grouped && a.Experiment - b.Experiment) || (filters.direction === 'asc' ? comparison : -comparison);
   });
   return {
-    columns: columns.map(key => ({ key, label: headerLabel(key, language, rates.has(key), data.unit), rate: rates.has(key), numeric: !['Model', 'Course', 'Language'].includes(key) })),
+    columns: columns.map(key => ({ key, label: headerLabel(key, language, rates.has(key), data.unit), rate: rates.has(key), numeric: !['Model', 'Course', 'Language', 'Quantization'].includes(key) })),
     rows: rows.map(row => columns.map(key => key === 'Course' ? courseLabel(row[key], language) : row[key])),
   };
 }

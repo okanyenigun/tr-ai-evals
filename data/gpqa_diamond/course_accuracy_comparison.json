@@ -1,0 +1,32 @@
+[
+  {
+    "Course": "biology",
+    "Questions": 19,
+    "Exp 3 (TR): deepseek-r1:14b": 0.15789473684210525,
+    "Exp 3 (TR): gemma3:27b": 0.3684210526315789,
+    "Exp 3 (TR): gemma4:e4b": 0.3684210526315789,
+    "Exp 3 (TR): muse-glimmer:30b": 0.5789473684210527,
+    "Exp 3 (TR): ornith-1.5:35b": 0.42105263157894735,
+    "Exp 3 (TR): qwen3.8:27b": 0.7368421052631579
+  },
+  {
+    "Course": "physics",
+    "Questions": 86,
+    "Exp 3 (TR): deepseek-r1:14b": 0.36046511627906974,
+    "Exp 3 (TR): gemma3:27b": 0.5465116279069767,
+    "Exp 3 (TR): gemma4:e4b": 0.6627906976744186,
+    "Exp 3 (TR): muse-glimmer:30b": 0.9418604651162791,
+    "Exp 3 (TR): ornith-1.5:35b": 0.8488372093023255,
+    "Exp 3 (TR): qwen3.8:27b": 0.9418604651162791
+  },
+  {
+    "Course": "chemistry",
+    "Questions": 93,
+    "Exp 3 (TR): deepseek-r1:14b": 0.24731182795698925,
+    "Exp 3 (TR): gemma3:27b": 0.26881720430107525,
+    "Exp 3 (TR): gemma4:e4b": 0.40860215053763443,
+    "Exp 3 (TR): muse-glimmer:30b": 0.6451612903225806,
+    "Exp 3 (TR): ornith-1.5:35b": 0.46236559139784944,
+    "Exp 3 (TR): qwen3.8:27b": 0.6666666666666666
+  }
+]
