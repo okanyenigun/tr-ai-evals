@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "ornith-1.5:35b",
+    "parameter_count_billions": 35.5,
+    "access": "open_weights",
+    "modalities": [
+      "text",
+      "image"
+    ]
+  },
+  "quantization": "Q4_K_M",
+  "scores": [
+    {
+      "benchmark": "gpqa_diamond",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "gpqa_diamond_tr_questions",
+        "version": "v1",
+        "revision": "6e1b93f02eec7789722aaf87b03ce7304c6100fa",
+        "split": "train"
+      },
+      "settings": {
+        "prompt": {
+          "name": "gpqa_diamond_tr_template",
+          "version": "v1",
+          "hash": "311e5ce7"
+        },
+        "parameters": {
+          "name": "gpqa_diamond_ollama_params",
+          "version": "v2",
+          "hash": "b5992add"
+        }
+      },
+      "run": {
+        "experiment": 3,
+        "id": "ornith-1.5-35b_24ef9f9e",
+        "ollama_tag": "ornith-1.5:35b",
+        "model_digest": "9f3b89b2521908dd2e6f7a11fa368e62c8f89e1075f22604e4d1a76dd1240fcc"
+      },
+      "metrics": {
+        "questions": 198,
+        "correct": 124,
+        "valid_answers": 133,
+        "cut_off": 59,
+        "accuracy": 0.6262626262626263,
+        "valid_answer_rate": 0.6717171717171717,
+        "accuracy_among_valid_answers": 0.9323308270676691,
+        "cut_off_rate": 0.29797979797979796
+      },
+      "report": "docs/reports/gpqa_diamond_report.md#71-overall"
+    },
+    {
+      "benchmark": "university_entrance",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "tr_uni_exam_questions",
+        "version": "v1",
+        "revision": "078b26435e0c2aaebdf63ea22956289d41aaae39",
+        "split": "train"
+      },
+      "settings": {
+        "prompt": {
+          "name": "tr_uni_exam_system",
+          "version": "v1",
+          "hash": "b2d66622"
+        },
+        "parameters": {
+          "name": "tr_uni_exam_params",
+          "version": "v1",
+          "hash": "916a2d40"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "ornith-1.5-35b_a333b496",
+        "ollama_tag": "ornith-1.5:35b",
+        "model_digest": "9f3b89b2521908dd2e6f7a11fa368e62c8f89e1075f22604e4d1a76dd1240fcc"
+      },
+      "metrics": {
+        "questions": 4858,
+        "correct": 4203,
+        "valid_answers": 4534,
+        "cut_off": null,
+        "accuracy": 0.8651708522025525,
+        "valid_answer_rate": 0.9333058871963771,
+        "accuracy_among_valid_answers": 0.9269960299955888,
+        "cut_off_rate": null
+      },
+      "report": "docs/reports/university_entrance_report.md#71-overall"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "gemma4:31b",
+    "parameter_count_billions": 31.3,
+    "access": "open_weights",
+    "modalities": [
+      "text",
+      "image"
+    ]
+  },
+  "quantization": "Q4_K_M",
+  "scores": [
+    {
+      "benchmark": "university_entrance",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "tr_uni_exam_questions",
+        "version": "v1",
+        "revision": "078b26435e0c2aaebdf63ea22956289d41aaae39",
+        "split": "train"
+      },
+      "settings": {
+        "prompt": {
+          "name": "tr_uni_exam_system",
+          "version": "v1",
+          "hash": "b2d66622"
+        },
+        "parameters": {
+          "name": "tr_uni_exam_params",
+          "version": "v1",
+          "hash": "916a2d40"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "gemma4-31b_91c4e54d",
+        "ollama_tag": "gemma4:31b",
+        "model_digest": "6316f0629137b426c9d9b853ffc4c8209589f30ee39aebede6285096c0ff47e7"
+      },
+      "metrics": {
+        "questions": 4858,
+        "correct": 4478,
+        "valid_answers": 4781,
+        "cut_off": null,
+        "accuracy": 0.9217785096747633,
+        "valid_answer_rate": 0.984149855907781,
+        "accuracy_among_valid_answers": 0.9366241372097888,
+        "cut_off_rate": null
+      },
+      "report": "docs/reports/university_entrance_report.md#71-overall"
+    }
+  ]
+}

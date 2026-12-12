@@ -1,0 +1,16 @@
+{
+  "split": "train",
+  "sampling_seed": 0,
+  "domain_counts": {
+    "Biyoloji": 1,
+    "Fizik": 2,
+    "Kimya": 2
+  },
+  "record_ids": [
+    "rec0yTRmO1o1xCA6H",
+    "rec4r4KWNLrT7g2kR",
+    "recGFKDUd8qgz81Zl",
+    "recO3hvCWRGiG0odN",
+    "recZdZxsN0AxDx0pB"
+  ]
+}

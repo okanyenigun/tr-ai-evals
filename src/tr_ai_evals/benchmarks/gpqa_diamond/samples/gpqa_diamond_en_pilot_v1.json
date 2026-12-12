@@ -1,0 +1,26 @@
+{
+  "split": "train",
+  "sampling_seed": 0,
+  "domain_counts": {
+    "Biology": 5,
+    "Chemistry": 5,
+    "Physics": 5
+  },
+  "record_ids": [
+    "rec0VuKUjt1SZ7NYv",
+    "rec4L69T0Y1AS4AFS",
+    "rec4UqStf9WUVif1f",
+    "rec4r4KWNLrT7g2kR",
+    "recAYkd96NNuNl1Ei",
+    "recBGxVySx1pkrO1i",
+    "recGee5m84dg5FZkc",
+    "recIIUynGGpsGEYuo",
+    "recIj8lR4tuDgrHou",
+    "recK9F5aqdaybl8bb",
+    "recVvpD8miVjmmyfe",
+    "recZdZxsN0AxDx0pB",
+    "recnTTKdBzfuoZ7w7",
+    "recrs0kUo7Ua1xhKO",
+    "rectXfsCM1dj4Kv2c"
+  ]
+}

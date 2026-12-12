@@ -1,0 +1,272 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "mistral-small3.2",
+    "parameter_count_billions": 24.0,
+    "access": "open_weights",
+    "modalities": [
+      "text",
+      "image"
+    ]
+  },
+  "quantization": "Q4_K_M",
+  "scores": [
+    {
+      "benchmark": "mmlu_pro_tr",
+      "language": "en",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "mmlu_pro_en_questions",
+        "version": "v1",
+        "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_pro_en_template",
+          "version": "v2",
+          "hash": "4dec462a"
+        },
+        "parameters": {
+          "name": "mmlu_pro_params",
+          "version": "v3",
+          "hash": "2802bb02"
+        }
+      },
+      "run": {
+        "experiment": 2,
+        "id": "mistral-small3.2-latest_d7983ebd",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 12032,
+        "correct": 8244,
+        "valid_answers": 11959,
+        "cut_off": 61,
+        "accuracy": 0.6851728723404256,
+        "valid_answer_rate": 0.9939328457446809,
+        "accuracy_among_valid_answers": 0.6893552972656577,
+        "cut_off_rate": 0.005069813829787234
+      },
+      "report": "docs/reports/mmlu_pro_tr_report.md#71-overall"
+    },
+    {
+      "benchmark": "mmlu_pro_tr",
+      "language": "en",
+      "coverage": "sample",
+      "sample": {
+        "method": "stratified_by_category_and_source",
+        "seed": 0,
+        "fraction": 0.1,
+        "question_ids_sha256": "555ad109b0ae55d25588df332103cb26642428037ed03c537dd1031c2580654a"
+      },
+      "dataset": {
+        "name": "mmlu_pro_en_questions",
+        "version": "v1",
+        "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_pro_en_template",
+          "version": "v2",
+          "hash": "4dec462a"
+        },
+        "parameters": {
+          "name": "mmlu_pro_params",
+          "version": "v3",
+          "hash": "2802bb02"
+        }
+      },
+      "run": {
+        "experiment": 2,
+        "id": "mistral-small3.2-latest_d7983ebd",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 1203,
+        "correct": 818,
+        "valid_answers": 1196,
+        "cut_off": 8,
+        "accuracy": 0.6799667497921862,
+        "valid_answer_rate": 0.9941812136325852,
+        "accuracy_among_valid_answers": 0.6839464882943144,
+        "cut_off_rate": 0.006650041562759767
+      },
+      "report": "docs/reports/mmlu_pro_tr_report.md#75-second-round-nine-models-on-the-sample"
+    },
+    {
+      "benchmark": "mmlu_pro_tr",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "mmlu_pro_tr_questions",
+        "version": "v1",
+        "revision": "2f061dfe9df96af0fc4d94e6e75f29a4d41f878d",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_pro_tr_template",
+          "version": "v2",
+          "hash": "b557c3e1"
+        },
+        "parameters": {
+          "name": "mmlu_pro_params",
+          "version": "v3",
+          "hash": "2802bb02"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "mistral-small3.2-latest_d96aa41c",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 12032,
+        "correct": 6466,
+        "valid_answers": 11375,
+        "cut_off": 586,
+        "accuracy": 0.5374002659574468,
+        "valid_answer_rate": 0.9453956117021277,
+        "accuracy_among_valid_answers": 0.5684395604395605,
+        "cut_off_rate": 0.04870345744680851
+      },
+      "report": "docs/reports/mmlu_pro_tr_report.md#71-overall"
+    },
+    {
+      "benchmark": "mmlu_pro_tr",
+      "language": "tr",
+      "coverage": "sample",
+      "sample": {
+        "method": "stratified_by_category_and_source",
+        "seed": 0,
+        "fraction": 0.1,
+        "question_ids_sha256": "555ad109b0ae55d25588df332103cb26642428037ed03c537dd1031c2580654a"
+      },
+      "dataset": {
+        "name": "mmlu_pro_tr_questions",
+        "version": "v1",
+        "revision": "2f061dfe9df96af0fc4d94e6e75f29a4d41f878d",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_pro_tr_template",
+          "version": "v2",
+          "hash": "b557c3e1"
+        },
+        "parameters": {
+          "name": "mmlu_pro_params",
+          "version": "v3",
+          "hash": "2802bb02"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "mistral-small3.2-latest_d96aa41c",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 1203,
+        "correct": 650,
+        "valid_answers": 1136,
+        "cut_off": 56,
+        "accuracy": 0.5403158769742311,
+        "valid_answer_rate": 0.9443059019118869,
+        "accuracy_among_valid_answers": 0.5721830985915493,
+        "cut_off_rate": 0.046550290939318374
+      },
+      "report": "docs/reports/mmlu_pro_tr_report.md#75-second-round-nine-models-on-the-sample"
+    },
+    {
+      "benchmark": "mmlu_tr",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "mmlu_tr_questions",
+        "version": "v1",
+        "revision": "d2c8c04923d7b5a62608ffc58d8e582bc3666e08",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_tr_template",
+          "version": "v1",
+          "hash": "54f2d89c"
+        },
+        "parameters": {
+          "name": "mmlu_tr_params",
+          "version": "v1",
+          "hash": "e2bc6187"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "mistral-small3.2-latest_f22d4602",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 14042,
+        "correct": 9947,
+        "valid_answers": 14042,
+        "cut_off": null,
+        "accuracy": 0.7083748753738783,
+        "valid_answer_rate": 1.0,
+        "accuracy_among_valid_answers": 0.7083748753738783,
+        "cut_off_rate": null
+      },
+      "report": "docs/reports/mmlu_tr_report.md#71-overall"
+    },
+    {
+      "benchmark": "university_entrance",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "tr_uni_exam_questions",
+        "version": "v1",
+        "revision": "078b26435e0c2aaebdf63ea22956289d41aaae39",
+        "split": "train"
+      },
+      "settings": {
+        "prompt": {
+          "name": "tr_uni_exam_system",
+          "version": "v1",
+          "hash": "b2d66622"
+        },
+        "parameters": {
+          "name": "tr_uni_exam_params",
+          "version": "v1",
+          "hash": "916a2d40"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "mistral-small3.2-latest_fee57121",
+        "ollama_tag": "mistral-small3.2:latest",
+        "model_digest": "5a408ab55df5c1b5cf46533c368813b30bf9e4d8fc39263bf2a3338cfa3b895b"
+      },
+      "metrics": {
+        "questions": 4858,
+        "correct": 2507,
+        "valid_answers": 4858,
+        "cut_off": null,
+        "accuracy": 0.5160559901193907,
+        "valid_answer_rate": 1.0,
+        "accuracy_among_valid_answers": 0.5160559901193907,
+        "cut_off_rate": null
+      },
+      "report": "docs/reports/university_entrance_report.md#71-overall"
+    }
+  ]
+}

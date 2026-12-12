@@ -1,0 +1,7 @@
+{
+  "prompt": "Question: {question}\n\nChoices:\n{choices}\n\nGive brief reasoning, then finish with a separate line in this format: The correct answer is (X)\nReplace X with exactly one of A, B, C, or D.",
+  "answer_pattern": "The correct answer is \\(([A-D])\\)\\.?",
+  "answer_line": "last_nonblank",
+  "ignore_case": true,
+  "strip_markdown_bold": true
+}

@@ -1,0 +1,10 @@
+{
+  "repo": "Idavidrein/gpqa",
+  "revision": "83022cefff930aea54f654c0b282e74b9eeda5c6",
+  "token_required": true,
+  "config": "gpqa_diamond",
+  "num_rows": {
+    "train": 198
+  },
+  "num_columns": 78
+}

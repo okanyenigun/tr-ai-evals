@@ -1,0 +1,14 @@
+{
+  "choice_order_seed": 0,
+  "request_timeout_seconds": 1800,
+  "ollama_options": {
+    "temperature": 0,
+    "seed": 0,
+    "num_predict": 4096,
+    "num_ctx": 8192
+  },
+  "thinking_options": {
+    "num_predict": 16384,
+    "num_ctx": 22528
+  }
+}

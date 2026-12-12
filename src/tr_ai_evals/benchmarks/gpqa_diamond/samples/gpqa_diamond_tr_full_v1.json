@@ -1,0 +1,9 @@
+{
+  "split": "train",
+  "record_ids": null,
+  "domain_counts": {
+    "Biyoloji": 19,
+    "Fizik": 86,
+    "Kimya": 93
+  }
+}

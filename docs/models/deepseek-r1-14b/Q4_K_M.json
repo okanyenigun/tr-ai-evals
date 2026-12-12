@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "deepseek-r1:14b",
+    "parameter_count_billions": 14.8,
+    "access": "open_weights",
+    "modalities": [
+      "text"
+    ]
+  },
+  "quantization": "Q4_K_M",
+  "scores": [
+    {
+      "benchmark": "gpqa_diamond",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "gpqa_diamond_tr_questions",
+        "version": "v1",
+        "revision": "6e1b93f02eec7789722aaf87b03ce7304c6100fa",
+        "split": "train"
+      },
+      "settings": {
+        "prompt": {
+          "name": "gpqa_diamond_tr_template",
+          "version": "v1",
+          "hash": "311e5ce7"
+        },
+        "parameters": {
+          "name": "gpqa_diamond_ollama_params",
+          "version": "v2",
+          "hash": "b5992add"
+        }
+      },
+      "run": {
+        "experiment": 3,
+        "id": "deepseek-r1-14b_a52146e6",
+        "ollama_tag": "deepseek-r1:14b",
+        "model_digest": "c333b7232bdb521236694ffbb5f5a6b11cc45d98e9142c73123b670fca400b09"
+      },
+      "metrics": {
+        "questions": 198,
+        "correct": 57,
+        "valid_answers": 130,
+        "cut_off": 64,
+        "accuracy": 0.2878787878787879,
+        "valid_answer_rate": 0.6565656565656566,
+        "accuracy_among_valid_answers": 0.43846153846153846,
+        "cut_off_rate": 0.32323232323232326
+      },
+      "report": "docs/reports/gpqa_diamond_report.md#71-overall"
+    }
+  ]
+}
