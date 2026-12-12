@@ -1,0 +1,10 @@
+{
+  "repo": "yeniguno/gpqa-diamond-turkish",
+  "revision": "6e1b93f02eec7789722aaf87b03ce7304c6100fa",
+  "translation_provenance": "provenance.json",
+  "config": "gpqa_diamond",
+  "num_rows": {
+    "train": 198
+  },
+  "num_columns": 78
+}

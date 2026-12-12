@@ -1,0 +1,10 @@
+{
+  "model": "gpt-6.1-terra",
+  "generation_options": {
+    "reasoning": {
+      "effort": "low"
+    },
+    "store": false
+  },
+  "choice_order_seed": 0
+}

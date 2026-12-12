@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "model": {
+    "id": "gemma4:12b-it",
+    "parameter_count_billions": 11.9,
+    "access": "open_weights",
+    "modalities": [
+      "text",
+      "image",
+      "audio"
+    ]
+  },
+  "quantization": "Q8_0",
+  "scores": [
+    {
+      "benchmark": "mmlu_tr",
+      "language": "tr",
+      "coverage": "full",
+      "sample": null,
+      "dataset": {
+        "name": "mmlu_tr_questions",
+        "version": "v1",
+        "revision": "d2c8c04923d7b5a62608ffc58d8e582bc3666e08",
+        "split": "test"
+      },
+      "settings": {
+        "prompt": {
+          "name": "mmlu_tr_template",
+          "version": "v1",
+          "hash": "54f2d89c"
+        },
+        "parameters": {
+          "name": "mmlu_tr_params",
+          "version": "v1",
+          "hash": "e2bc6187"
+        }
+      },
+      "run": {
+        "experiment": 1,
+        "id": "gemma4-12b-it-q8-0_dd50ba46",
+        "ollama_tag": "gemma4:12b-it-q8_0",
+        "model_digest": "41c402fdddc2a87e40a4391caa400961e93786383fbb92a88fc764c333c25322"
+      },
+      "metrics": {
+        "questions": 14042,
+        "correct": 6343,
+        "valid_answers": 12071,
+        "cut_off": null,
+        "accuracy": 0.4517162797322319,
+        "valid_answer_rate": 0.859635379575559,
+        "accuracy_among_valid_answers": 0.5254742771932731,
+        "cut_off_rate": null
+      },
+      "report": "docs/reports/mmlu_tr_report.md#71-overall"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "prompt": "Soru: {question}\n\nSeçenekler:\n{choices}\n\nYanıtınızı kısaca gerekçelendirin. Son satıra şu biçimde yalnızca seçiminizi yazın:\nCevap (X)\nX yerine A, B, C veya D harflerinden birini yazın.",
+  "answer_pattern": "Cevap \\(([A-D])\\)\\.?",
+  "answer_line": "last_nonblank",
+  "ignore_case": true,
+  "strip_markdown_bold": true
+}

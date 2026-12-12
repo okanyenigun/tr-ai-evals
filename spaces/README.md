@@ -13,7 +13,7 @@ short_description: Turkish AI benchmark results by model, course and subject
 
 Explore custom benchmarks evaluating AI models on Turkish-language tasks.
 
-Select a benchmark to compare overall results and accuracy by course or subject,
+Select a benchmark to compare overall results and accuracy by course, subject or domain,
 filter models, sort the results, and download the filtered tables. The interface
 opens in Turkish and also supports English.
 
@@ -25,3 +25,5 @@ opens in Turkish and also supports English.
   from MMLU-Pro across 14 categories and answered step by step, with the English originals as a
   baseline. Two tables: all 9 models on a 1,203-question stratified sample, and the 6 models
   that answered every question
+- **Test 4: GPQA Diamond:** 198 graduate-level science questions translated into Turkish,
+  with results for 6 models across chemistry, physics and biology

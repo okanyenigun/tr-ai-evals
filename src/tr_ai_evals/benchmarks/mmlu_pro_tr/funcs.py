@@ -105,7 +105,9 @@ def drop_na_options(row: dict) -> dict:
     """
     options = [option for option in row["options"] if option != "N/A"]
     if row["answer_index"] >= len(options):
-        raise ValueError(f"Question {row['question_id']}: removing N/A options would move its answer.")
+        raise ValueError(
+            f"Question {row['question_id']}: removing N/A options would move its answer."
+        )
     return {**row, "options": options}
 
 
@@ -125,7 +127,9 @@ def load_data(name: str, version: str) -> tuple[dict[str, list[dict]], str]:
     }
     for split, expected in spec["num_rows"].items():
         if len(data[split]) != expected:
-            raise ValueError(f"The {split} split has {len(data[split])} rows, expected {expected}.")
+            raise ValueError(
+                f"The {split} split has {len(data[split])} rows, expected {expected}."
+            )
     return data, spec["revision"]
 
 
@@ -134,7 +138,9 @@ def load_versioned(folder: str, name: str, version: str) -> tuple[dict, str]:
 
     Used for templates/, categories/ and params/. Never edit a published version; add a new one.
     """
-    content = json.loads((HERE / folder / f"{name}_{version}.json").read_text(encoding="utf-8"))
+    content = json.loads(
+        (HERE / folder / f"{name}_{version}.json").read_text(encoding="utf-8")
+    )
     return content, short_hash(content)
 
 
@@ -147,7 +153,9 @@ def select_shots(validation: list[dict], k: int = 5) -> dict[str, list[dict]]:
     return dict(sorted(shots.items()))
 
 
-def order_questions(questions: list[dict], round_size: int = 50, seed: int = 0) -> list[dict]:
+def order_questions(
+    questions: list[dict], round_size: int = 50, seed: int = 0
+) -> list[dict]:
     """Order test questions so that a run stopped after any round has answered an even sample.
 
     Each category's questions are shuffled with a fixed seed. Round 1 is the first round_size of every
@@ -172,7 +180,9 @@ def stratum(question: dict) -> tuple[str, str]:
     return question["category"], question["src"].split("-")[0]
 
 
-def stratified_sample(questions: list[dict], fraction: float, seed: int = 0) -> list[dict]:
+def stratified_sample(
+    questions: list[dict], fraction: float, seed: int = 0
+) -> list[dict]:
     """Return the same fraction of every category and source group, chosen at random, in the given order.
 
     Every group keeps its share of the full set, so the sample has the same mix of categories and
@@ -187,25 +197,37 @@ def stratified_sample(questions: list[dict], fraction: float, seed: int = 0) -> 
     quotas = {group: fraction * len(ids) for group, ids in groups.items()}
     counts = {group: int(quota) for group, quota in quotas.items()}
     left = round(fraction * len(questions)) - sum(counts.values())
-    for group in sorted(quotas, key=lambda group: (counts[group] - quotas[group], group))[:left]:
+    for group in sorted(
+        quotas, key=lambda group: (counts[group] - quotas[group], group)
+    )[:left]:
         counts[group] += 1
     chosen = set()
     for group, ids in sorted(groups.items()):
-        chosen.update(random.Random(f"{seed}-{group[0]}-{group[1]}").sample(sorted(ids), counts[group]))
+        chosen.update(
+            random.Random(f"{seed}-{group[0]}-{group[1]}").sample(
+                sorted(ids), counts[group]
+            )
+        )
     return [question for question in questions if question["question_id"] in chosen]
 
 
 def question_block(template: dict, row: dict, with_answer: bool = True) -> str:
     """One question with its options, then its worked answer or the start of the model's answer."""
     block = f"{template['question']}\n{row['question']}\n{template['options']}\n"
-    block += "".join(f"{letter}. {option}\n" for letter, option in zip(LETTERS, row["options"]))
+    block += "".join(
+        f"{letter}. {option}\n" for letter, option in zip(LETTERS, row["options"])
+    )
     if with_answer:
-        worked = row["cot_content"].replace(template["example_start"], template["answer_start"], 1)
+        worked = row["cot_content"].replace(
+            template["example_start"], template["answer_start"], 1
+        )
         return block + worked + "\n\n"
     return block + template["answer_start"]
 
 
-def build_prompt(template: dict, category_name: str, shots: list[dict], item: dict) -> str:
+def build_prompt(
+    template: dict, category_name: str, shots: list[dict], item: dict
+) -> str:
     """The official MMLU-Pro prompt for one test question: the instruction, the examples, then the question."""
     header = template["header"].format(subject=category_name) + HEADER_END
     examples = "".join(question_block(template, shot) for shot in shots)
@@ -251,27 +273,35 @@ def environment(host: str | None = None) -> dict:
     try:
         gpu = subprocess.run(
             ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-            capture_output=True, text=True, check=True,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         gpu = None
     return {
         "ollama": ollama_version,
         "python": platform.python_version(),
-        "packages": {package: metadata.version(package) for package in ("ollama", "datasets")},
+        "packages": {
+            package: metadata.version(package) for package in ("ollama", "datasets")
+        },
         "gpu": gpu,
     }
 
 
 def git_state() -> dict:
     """Return the current commit and whether the working tree has uncommitted changes."""
+
     def git(*args: str) -> str:
         return subprocess.run(
             ["git", *args], cwd=HERE, capture_output=True, text=True, check=True
         ).stdout.strip()
 
     try:
-        return {"commit": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain"))}
+        return {
+            "commit": git("rev-parse", "--short", "HEAD"),
+            "dirty": bool(git("status", "--porcelain")),
+        }
     except (subprocess.CalledProcessError, FileNotFoundError):
         return {"commit": None, "dirty": None}
 
@@ -307,7 +337,12 @@ def build_manifest(
         "params": dict(zip(("name", "version", "hash"), params)),
         "shots": {
             "per_category": len(next(iter(shots.values()))),
-            "hash": short_hash({category: [row["question_id"] for row in rows] for category, rows in shots.items()}),
+            "hash": short_hash(
+                {
+                    category: [row["question_id"] for row in rows]
+                    for category, rows in shots.items()
+                }
+            ),
         },
         "git": git_state(),
         "environment": environment(),
@@ -322,7 +357,12 @@ def generate_run_id(manifest: dict) -> str:
 
 
 def ask_model(
-    client: ollama.Client, model: str, prompt: str, params: dict, thinking: str, stop: list[str] | None = None
+    client: ollama.Client,
+    model: str,
+    prompt: str,
+    params: dict,
+    thinking: str,
+    stop: list[str] | None = None,
 ) -> dict:
     """Send the prompt as one chat message; return the answer, any thinking text and token counts.
 
@@ -346,7 +386,13 @@ def ask_model(
         except ollama.ResponseError as error:
             if REPEAT_LIMIT_ERROR not in str(error):
                 raise
-            return {"response": None, "thinking": None, "prompt_tokens": None, "output_tokens": None, "done_reason": "repeat_limit"}
+            return {
+                "response": None,
+                "thinking": None,
+                "prompt_tokens": None,
+                "output_tokens": None,
+                "done_reason": "repeat_limit",
+            }
         if response.done_reason is not None:
             return {
                 "response": response.message.content,
@@ -356,7 +402,9 @@ def ask_model(
                 "done_reason": response.done_reason,
             }
     # Still broken: recorded as a failed request, which RETRY_FAILED can ask again later.
-    raise RuntimeError(f"Ollama returned a broken reply (no done_reason) {BROKEN_REPLY_ATTEMPTS} times")
+    raise RuntimeError(
+        f"Ollama returned a broken reply (no done_reason) {BROKEN_REPLY_ATTEMPTS} times"
+    )
 
 
 def parse_answer(
@@ -401,7 +449,9 @@ def summarize_answers(records: dict[int, dict], question_ids: list[int]) -> dict
     Answers to other questions in the same run, such as a larger sample asked earlier, are left out.
     """
     total = len(question_ids)
-    asked = [records[question_id] for question_id in question_ids if question_id in records]
+    asked = [
+        records[question_id] for question_id in question_ids if question_id in records
+    ]
     correct = sum(record["prediction"] == record["correct_answer"] for record in asked)
     answered = [record for record in asked if record["error"] is None]
     return {
@@ -409,8 +459,12 @@ def summarize_answers(records: dict[int, dict], question_ids: list[int]) -> dict
         "asked": len(asked),
         "failed": len(asked) - len(answered),
         "invalid": sum(record["prediction"] is None for record in answered),
-        "cut_off": sum(record["done_reason"] in ("length", "repeat_limit") for record in answered),
-        "last_letter": sum(record["extraction"] == "last_letter" for record in answered),
+        "cut_off": sum(
+            record["done_reason"] in ("length", "repeat_limit") for record in answered
+        ),
+        "last_letter": sum(
+            record["extraction"] == "last_letter" for record in answered
+        ),
         "not_asked": total - len(asked),
         "correct": correct,
         "accuracy": correct / len(asked) if asked else 0.0,
@@ -421,7 +475,9 @@ def gpu_free_memory() -> int:
     """Return the free memory of the first GPU in MiB, as nvidia-smi reports it."""
     output = subprocess.run(
         ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout
     return int(output.split()[0])
 
@@ -456,13 +512,17 @@ def _server_environment():
         "OLLAMA_KEEP_ALIVE": "-1",  # keep the model loaded until the server stops
         "OLLAMA_MAX_LOADED_MODELS": "1",
         "OLLAMA_NOPRUNE": "1",  # the system models folder is read-only for us; don't try to clean it
-        "LLAMA_ARG_CACHE_RAM": str(PROMPT_CACHE_RAM),  # read by the llama-server each server starts
+        "LLAMA_ARG_CACHE_RAM": str(
+            PROMPT_CACHE_RAM
+        ),  # read by the llama-server each server starts
     }
     if "OLLAMA_MODELS" not in os.environ and SYSTEM_MODELS_DIR.exists():
         settings["OLLAMA_MODELS"] = str(SYSTEM_MODELS_DIR)
     # Other Ollama settings from the terminal (flash attention, cache type...) would make these servers
     # run the model differently from the system service, which has none, so they are left out.
-    dropped = [key for key in os.environ if key.startswith("OLLAMA_") and key not in settings]
+    dropped = [
+        key for key in os.environ if key.startswith("OLLAMA_") and key not in settings
+    ]
     saved = {key: os.environ.get(key) for key in [*settings, *dropped]}
     for key in dropped:
         del os.environ[key]
@@ -478,7 +538,13 @@ def _server_environment():
 
 
 @contextmanager
-def ollama_servers(model: str, num_ctx: int, max_servers: int, model_digest: str | None = None, spare: int = 0):
+def ollama_servers(
+    model: str,
+    num_ctx: int,
+    max_servers: int,
+    model_digest: str | None = None,
+    spare: int = 0,
+):
     """Start as many Ollama servers as fit in GPU memory and RAM, each with the model loaded; yield their URLs.
 
     Servers start one at a time. Each loads the model with the run's context length, and another
@@ -499,25 +565,56 @@ def ollama_servers(model: str, num_ctx: int, max_servers: int, model_digest: str
             while len(servers) < max_servers:
                 gpu_before, ram_before = gpu_free_memory(), ram_available()
                 # The prompt caches of the servers already running can still grow to their limit.
-                ram_needed = ram_per_server + (len(servers) + 1) * PROMPT_CACHE_RAM + RAM_MARGIN
-                if servers and (gpu_before < gpu_per_server + GPU_MEMORY_MARGIN or ram_before < ram_needed):
+                ram_needed = (
+                    ram_per_server + (len(servers) + 1) * PROMPT_CACHE_RAM + RAM_MARGIN
+                )
+                if servers and (
+                    gpu_before < gpu_per_server + GPU_MEMORY_MARGIN
+                    or ram_before < ram_needed
+                ):
                     memory_full = True
                     break
-                server = OllamaServer(port=_free_port(FIRST_SERVER_PORT), startup_timeout=60)
+                worker = len(servers) + 1
+                port = _free_port(FIRST_SERVER_PORT)
+                print(
+                    f"Starting Ollama worker {worker}/{max_servers} for {model} "
+                    f"on port {port} ({len(servers)} ready).",
+                    flush=True,
+                )
+                server = OllamaServer(port=port, startup_timeout=60)
                 server.start()
                 servers.append(server)
                 client = ollama.Client(host=server.url, timeout=REQUEST_TIMEOUT)
-                if model_digest is not None and get_model_digest(model, host=server.url) != model_digest:
-                    raise RuntimeError(f"The server at {server.url} has a different copy of {model}.")
+                if (
+                    model_digest is not None
+                    and get_model_digest(model, host=server.url) != model_digest
+                ):
+                    raise RuntimeError(
+                        f"The server at {server.url} has a different copy of {model}."
+                    )
+                print(
+                    f"Loading {model} on worker {worker} with context {num_ctx:,}.",
+                    flush=True,
+                )
                 client.generate(model=model, prompt="", options={"num_ctx": num_ctx})
-                loaded = next(m for m in client.ps().models if m.model == model or m.name == model)
+                loaded = next(
+                    m for m in client.ps().models if m.model == model or m.name == model
+                )
                 if loaded.size_vram < loaded.size:
                     memory_full = True
                     if len(servers) == 1:
-                        print(f"Warning: {model} doesn't fit on the GPU; part of it runs on the CPU.")
+                        print(
+                            f"Worker 1 ready for {model} with partial CPU offload.",
+                            flush=True,
+                        )
                         break
+                    print(
+                        f"Stopping worker {worker} for {model} because it cannot fit on the GPU.",
+                        flush=True,
+                    )
                     servers.pop().stop()
                     break
+                print(f"{len(servers)} Ollama worker(s) ready for {model}.", flush=True)
                 gpu_per_server = max(gpu_per_server, gpu_before - gpu_free_memory())
                 ram_per_server = max(ram_per_server, ram_before - ram_available())
             fitted = len(servers)
@@ -584,11 +681,14 @@ def run_experiment(
     records = read_answers(answers_path)
     question_ids = [question["question_id"] for question in questions]
 
-    not_asked = [question for question in questions if question["question_id"] not in records]
+    not_asked = [
+        question for question in questions if question["question_id"] not in records
+    ]
     failed = [
         question
         for question in questions
-        if question["question_id"] in records and records[question["question_id"]]["error"] is not None
+        if question["question_id"] in records
+        and records[question["question_id"]]["error"] is not None
     ]
     # Replies Ollama broke (no done_reason and no error), saved before such replies were asked again.
     broken = [
@@ -602,8 +702,13 @@ def run_experiment(
     print(
         f"Experiment {manifest['experiment']}, run {run_id}: "
         f"{len(questions) - len(not_asked) - len(failed) - len(broken)} done, "
-        f"{len(not_asked)} not asked, {len(failed)} failed" + (" and will be retried" if retry_failed else "")
-        + (f", {len(broken)} broken by Ollama and will be asked again." if broken else ".")
+        f"{len(not_asked)} not asked, {len(failed)} failed"
+        + (" and will be retried" if retry_failed else "")
+        + (
+            f", {len(broken)} broken by Ollama and will be asked again."
+            if broken
+            else "."
+        )
     )
 
     hosts = hosts or [None]
@@ -611,7 +716,13 @@ def run_experiment(
     for host in hosts:
         clients.put(ollama.Client(host=host, timeout=REQUEST_TIMEOUT))
     options = generation_options(params, manifest["thinking"])
-    empty_reply = {"response": None, "thinking": None, "prompt_tokens": None, "output_tokens": None, "done_reason": None}
+    empty_reply = {
+        "response": None,
+        "thinking": None,
+        "prompt_tokens": None,
+        "output_tokens": None,
+        "done_reason": None,
+    }
 
     def ask(question: dict) -> tuple[dict, dict, str | None, float]:
         # Each server has one request at a time: take a free one, give it back when done.
@@ -619,7 +730,12 @@ def run_experiment(
         started = time.perf_counter()
         try:
             reply = ask_model(
-                client, manifest["model"], make_prompt(question), params, manifest["thinking"], template.get("stop")
+                client,
+                manifest["model"],
+                make_prompt(question),
+                params,
+                manifest["thinking"],
+                template.get("stop"),
             )
             error = None
         except Exception as exception:
@@ -640,7 +756,8 @@ def run_experiment(
                 question, reply, error, seconds = future.result()
                 if (
                     reply["prompt_tokens"] is not None
-                    and reply["prompt_tokens"] + options["num_predict"] > options["num_ctx"] - CONTEXT_MARGIN
+                    and reply["prompt_tokens"] + options["num_predict"]
+                    > options["num_ctx"] - CONTEXT_MARGIN
                 ):
                     raise RuntimeError(
                         f"Question {question['question_id']} has a {reply['prompt_tokens']}-token prompt, so it and a "
@@ -648,7 +765,9 @@ def run_experiment(
                         "Add a params version with a larger num_ctx."
                     )
                 prediction, extraction = parse_answer(
-                    reply["response"], template["answer_patterns"], finished=reply["done_reason"] == "stop"
+                    reply["response"],
+                    template["answer_patterns"],
+                    finished=reply["done_reason"] == "stop",
                 )
                 record = {
                     "question_id": question["question_id"],
@@ -684,7 +803,10 @@ def run_experiment(
                             f"Stopped after {consecutive_failures} failures in a row. Last error: {error}. "
                             "Fix the problem, then run again with retry_failed=True to ask the failed questions again."
                         )
-                    if summary["asked"] == MIN_ACCURACY_AFTER and summary["accuracy"] < MIN_ACCURACY:
+                    if (
+                        summary["asked"] == MIN_ACCURACY_AFTER
+                        and summary["accuracy"] < MIN_ACCURACY
+                    ):
                         raise RuntimeError(
                             f"Accuracy is {summary['accuracy']:.2%} after {summary['asked']} questions, which suggests "
                             "something is broken. Saved answers are kept; running again continues past this check."
@@ -701,7 +823,9 @@ def run_experiment(
 def load_experiment(experiment: int) -> dict[str, tuple[dict, list[dict]]]:
     """Return {run id: (manifest, latest record for each question)} for every run in an experiment."""
     runs = {}
-    for manifest_path in sorted((EXPERIMENTS_DIR / f"experiment_{experiment}").glob("*/manifest.json")):
+    for manifest_path in sorted(
+        (EXPERIMENTS_DIR / f"experiment_{experiment}").glob("*/manifest.json")
+    ):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         runs[manifest["run_id"]] = (
             manifest,

@@ -29,5 +29,13 @@
       "TR": "Test 3: MMLU-Pro-TR (6 model, 12.032 sorunun tamamı)",
       "EN": "Test 3: MMLU-Pro-TR (6 models, all 12,032 questions)"
     }
+  },
+  "gpqa_diamond": {
+    "directory": "gpqa_diamond",
+    "unit": "domain",
+    "titles": {
+      "TR": "Test 4: GPQA Diamond (Türkçe, 198 soru)",
+      "EN": "Test 4: GPQA Diamond (Turkish, 198 questions)"
+    }
   }
 }

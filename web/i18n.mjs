@@ -44,7 +44,13 @@ export const TEXT = {
     "courses_help_category": "Tüm kategorileri dahil etmek için boş bırakın.",
     "all_courses_category": "Tüm kategoriler",
     "sort_courses_category": "Kategorileri sırala",
-    "sort_courses_help_category": "Kategorileri bir modelin doğruluğuna göre sıralamak için modeli seçin."
+    "sort_courses_help_category": "Kategorileri bir modelin doğruluğuna göre sıralamak için modeli seçin.",
+    "stats_domain": "{models} model · {questions} soru · {courses} bilim alanı",
+    "course_accuracy_domain": "Bilim alanına göre doğruluk",
+    "courses_domain": "Bilim alanları",
+    "courses_help_domain": "Tüm bilim alanlarını dahil etmek için boş bırakın.",
+    "all_courses_domain": "Tüm bilim alanları",
+    "sort_courses_domain": "Bilim alanlarını sırala"
   },
   "EN": {
     "benchmark": "Benchmark",
@@ -91,7 +97,13 @@ export const TEXT = {
     "courses_help_category": "Leave empty to include all categories.",
     "all_courses_category": "All categories",
     "sort_courses_category": "Sort categories by",
-    "sort_courses_help_category": "Choose a model to sort categories by its accuracy."
+    "sort_courses_help_category": "Choose a model to sort categories by its accuracy.",
+    "stats_domain": "{models} models · {questions} questions · {courses} domains",
+    "course_accuracy_domain": "Accuracy by domain",
+    "courses_domain": "Domains",
+    "courses_help_domain": "Leave empty to include all domains.",
+    "all_courses_domain": "All domains",
+    "sort_courses_domain": "Sort domains by"
   }
 };
 
@@ -99,6 +111,7 @@ export const HEADERS_TR = {
   "Experiment": "Deney",
   "Language": "Dil",
   "Model": "Model",
+  "Quantization": "Nicemleme",
   "Course": "Ders",
   "Questions": "Soru sayısı",
   "Correct": "Doğru",
@@ -106,7 +119,8 @@ export const HEADERS_TR = {
   "Invalid / missing": "Geçersiz / eksik",
   "Accuracy": "Doğruluk",
   "Valid-answer rate": "Geçerli yanıt oranı",
-  "Accuracy among valid predictions": "Geçerli yanıtlarda doğruluk"
+  "Accuracy among valid predictions": "Geçerli yanıtlarda doğruluk",
+  "Cut-off rate": "Kesilme oranı"
 };
 
 export const COURSE_LABELS = {
@@ -241,6 +255,7 @@ export function courseLabel(course, language) {
 export function headerLabel(column, language, rate = false, unit = "course") {
   if (column === "Course" && unit === "subject") return language === "TR" ? "Konu" : "Subject";
   if (column === "Course" && unit === "category") return language === "TR" ? "Kategori" : "Category";
+  if (column === "Course" && unit === "domain") return language === "TR" ? "Bilim alanı" : "Domain";
   let label = language === "TR" ? (HEADERS_TR[column] ?? column.replace(/^Exp /, "Deney ")) : column;
   return label + (rate ? " (%)" : "");
 }
