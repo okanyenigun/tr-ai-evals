@@ -1,0 +1,32 @@
+{
+  "server": {
+    "image": "tr-ai-evals/vllm-openai:v0.32.0-cu129-hle",
+    "dockerfile": "docker/vllm.Dockerfile",
+    "model": "nvidia/Muse-Glimmer-30B-NVFP4",
+    "revision": "47818374517751c48c55cde2621594926b1888b6",
+    "served_model_name": "muse-glimmer-30b-nvfp4",
+    "args": [
+      "--max-model-len",
+      "131072",
+      "--gpu-memory-utilization",
+      "0.95",
+      "--reasoning-parser",
+      "muse_glimmer",
+      "--limit-mm-per-prompt",
+      "{\"image\": 1, \"video\": 0}",
+      "--max-num-seqs",
+      "10"
+    ]
+  },
+  "port": 8000,
+  "max_concurrency": 10,
+  "request_timeout_seconds": 7200,
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "max_tokens": 32768
+  },
+  "chat_template_kwargs": {
+    "reasoning_strength": "xhigh"
+  }
+}

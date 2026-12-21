@@ -1,0 +1,32 @@
+{
+  "server": {
+    "image": "tr-ai-evals/vllm-openai:v0.32.0-cu129-hle",
+    "dockerfile": "docker/vllm.Dockerfile",
+    "model": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+    "revision": "94e431d9cc47fa1986a7a1a4e9a80f7f118b03aa",
+    "served_model_name": "ornith-1.5-35b-nvfp4",
+    "args": [
+      "--max-model-len",
+      "141312",
+      "--gpu-memory-utilization",
+      "0.90",
+      "--reasoning-parser",
+      "qwen3",
+      "--limit-mm-per-prompt",
+      "{\"image\": 1, \"video\": 0}",
+      "--max-num-seqs",
+      "10"
+    ]
+  },
+  "port": 8000,
+  "max_concurrency": 10,
+  "request_timeout_seconds": 7200,
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "max_tokens": 32768
+  },
+  "chat_template_kwargs": {
+    "enable_thinking": true
+  }
+}

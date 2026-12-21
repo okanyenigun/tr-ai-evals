@@ -1,0 +1,39 @@
+{
+  "server": {
+    "image": "tr-ai-evals/vllm-openai:v0.32.0-cu129-hle",
+    "dockerfile": "docker/vllm.Dockerfile",
+    "model": "unsloth/Qwen3.8-27B-NVFP4",
+    "revision": "f0b7c9e722f5565102fff8481c99e4d86ae099c7",
+    "served_model_name": "qwen3.8-27b-nvfp4",
+    "args": [
+      "--max-model-len",
+      "65536",
+      "--gpu-memory-utilization",
+      "0.93",
+      "--max-num-batched-tokens",
+      "2048",
+      "--reasoning-parser",
+      "qwen3",
+      "--limit-mm-per-prompt",
+      "{\"image\": 1, \"video\": 0}",
+      "--max-num-seqs",
+      "10",
+      "--speculative-config",
+      "{\"method\": \"mtp\", \"num_speculative_tokens\": 3}",
+      "--compilation-config",
+      "{\"cudagraph_capture_sizes\": [4, 8, 16, 24, 36]}"
+    ]
+  },
+  "port": 8000,
+  "max_concurrency": 10,
+  "request_timeout_seconds": 7200,
+  "request": {
+    "temperature": 0,
+    "seed": 0,
+    "max_tokens": 32768
+  },
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "xhigh"
+  }
+}

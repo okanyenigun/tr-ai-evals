@@ -1,0 +1,5 @@
+{
+  "source": "centerforaisafety/hle@22ed307 hle_eval/run_model_predictions.py",
+  "system_role": "system",
+  "system_prompt": "Your response should be in the following format:\nExplanation: {your explanation for your answer choice}\nAnswer: {your chosen answer}\nConfidence: {your confidence score between 0% and 100% for your answer}"
+}

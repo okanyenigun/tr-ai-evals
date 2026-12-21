@@ -1,0 +1,5 @@
+{
+  "source": "Turkish version of templates/hle_en_template_v1.json (the official system prompt)",
+  "system_role": "system",
+  "system_prompt": "Yanıtınız şu biçimde olmalıdır:\nAçıklama: {cevap seçiminiz için açıklamanız}\nCevap: {seçtiğiniz cevap}\nGüven: {cevabınız için %0 ile %100 arasında güven puanınız}"
+}

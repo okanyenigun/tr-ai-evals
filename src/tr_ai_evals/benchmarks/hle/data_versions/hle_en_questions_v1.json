@@ -1,0 +1,8 @@
+{
+  "repo": "cais/hle",
+  "revision": "5a81a4c7271a2a2a312b9a690f0c2fde837e4c29",
+  "token_required": true,
+  "split": "test",
+  "num_rows": 2500,
+  "num_columns": 12
+}

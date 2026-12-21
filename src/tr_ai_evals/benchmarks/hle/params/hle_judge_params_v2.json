@@ -1,0 +1,8 @@
+{
+  "provider": "openai",
+  "model": "gpt-6.1-terra",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 4096,
+  "timeout_seconds": 300,
+  "max_retries": 1
+}
