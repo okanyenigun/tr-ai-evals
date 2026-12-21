@@ -37,5 +37,13 @@
       "TR": "Test 4: GPQA Diamond (Türkçe, 198 soru)",
       "EN": "Test 4: GPQA Diamond (Turkish, 198 questions)"
     }
+  },
+  "hle": {
+    "directory": "hle",
+    "unit": "category",
+    "titles": {
+      "TR": "Test 5: Humanity's Last Exam (Türkçe, 2.500 soru)",
+      "EN": "Test 5: Humanity's Last Exam (Turkish, 2,500 questions)"
+    }
   }
 }

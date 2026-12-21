@@ -27,3 +27,6 @@ opens in Turkish and also supports English.
   that answered every question
 - **Test 4: GPQA Diamond:** 198 graduate-level science questions translated into Turkish,
   with results for 6 models across chemistry, physics and biology
+- **Test 5: Humanity's Last Exam:** all 2,500 expert-level HLE questions machine-translated into
+  Turkish, 342 of them with an image, answered with thinking by 3 models and graded by an LLM judge,
+  with accuracy, calibration error and results across 8 categories
