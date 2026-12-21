@@ -1,6 +1,6 @@
 import { courseLabel, headerLabel } from './i18n.mjs';
 
-export const RATE_COLUMNS = new Set(['Accuracy', 'Valid-answer rate', 'Accuracy among valid predictions', 'Cut-off rate']);
+export const RATE_COLUMNS = new Set(['Accuracy', 'Valid-answer rate', 'Accuracy among valid predictions', 'Cut-off rate', 'Calibration error']);
 export function defaultFilters(tab) {
   return { models: [], courses: [], minimum: 0, sort: tab === 'overall' ? 'Accuracy' : 'Course', direction: tab === 'overall' ? 'desc' : 'asc' };
 }

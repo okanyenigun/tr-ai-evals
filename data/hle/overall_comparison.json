@@ -1,0 +1,47 @@
+[
+  {
+    "Experiment": 4,
+    "Language": "TR",
+    "Model": "Muse Glimmer 30B",
+    "Quantization": "NVFP4",
+    "Questions": 2500,
+    "Correct": 383,
+    "Incorrect": 2117,
+    "Invalid / missing": 247,
+    "Accuracy": 0.1532,
+    "Valid-answer rate": 0.9012,
+    "Accuracy among valid predictions": 0.16999556147359077,
+    "Cut-off rate": 0.1008,
+    "Calibration error": 0.69
+  },
+  {
+    "Experiment": 4,
+    "Language": "TR",
+    "Model": "Qwen3.8 27B",
+    "Quantization": "NVFP4",
+    "Questions": 2500,
+    "Correct": 360,
+    "Incorrect": 2140,
+    "Invalid / missing": 1132,
+    "Accuracy": 0.144,
+    "Valid-answer rate": 0.5472,
+    "Accuracy among valid predictions": 0.2631578947368421,
+    "Cut-off rate": 0.398,
+    "Calibration error": 0.57
+  },
+  {
+    "Experiment": 4,
+    "Language": "TR",
+    "Model": "Ornith 1.5 35B",
+    "Quantization": "NVFP4",
+    "Questions": 2500,
+    "Correct": 298,
+    "Incorrect": 2202,
+    "Invalid / missing": 1492,
+    "Accuracy": 0.1192,
+    "Valid-answer rate": 0.4032,
+    "Accuracy among valid predictions": 0.29563492063492064,
+    "Cut-off rate": 0.5976,
+    "Calibration error": 0.42
+  }
+]

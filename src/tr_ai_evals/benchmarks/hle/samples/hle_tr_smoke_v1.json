@@ -1,0 +1,27 @@
+{
+  "split": "test",
+  "selection": "The nine English smoke questions (one per implementation type) in their Turkish translation, plus the first short text-only language-dependent question",
+  "record_ids": [
+    "66eb1ad641ef9e7d6011c3be",
+    "6687ffb1091058ff19128813",
+    "668828540a642802bdfeadfc",
+    "66e8ae613aa94517d4573b33",
+    "66ea63837c49faf4e570535e",
+    "66f88d96e4deeaf4670af95d",
+    "668825f80a642802bdfeadfa",
+    "66e932f00bd16d40d4bc4d81",
+    "670ebf7239f1dc9b447a9143",
+    "66e9173256ec303aa22ccd37"
+  ],
+  "type_counts": {
+    "exactMatch/gif": 1,
+    "exactMatch/jpeg": 1,
+    "exactMatch/none": 2,
+    "exactMatch/png": 1,
+    "exactMatch/webp": 1,
+    "multipleChoice/jpeg": 1,
+    "multipleChoice/none": 1,
+    "multipleChoice/png": 1,
+    "multipleChoice/webp": 1
+  }
+}

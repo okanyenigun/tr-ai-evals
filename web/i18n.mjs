@@ -120,7 +120,8 @@ export const HEADERS_TR = {
   "Accuracy": "Doğruluk",
   "Valid-answer rate": "Geçerli yanıt oranı",
   "Accuracy among valid predictions": "Geçerli yanıtlarda doğruluk",
-  "Cut-off rate": "Kesilme oranı"
+  "Cut-off rate": "Kesilme oranı",
+  "Calibration error": "Kalibrasyon hatası"
 };
 
 export const COURSE_LABELS = {
@@ -241,7 +242,10 @@ export const COURSE_LABELS = {
   "math": ["Matematik", "Math"],
   "other": ["Çeşitli konular", "Other"],
   "physics": ["Fizik", "Physics"],
-  "psychology": ["Psikoloji", "Psychology"]
+  "psychology": ["Psikoloji", "Psychology"],
+  "biology/medicine": ["Biyoloji/Tıp", "Biology/Medicine"],
+  "computer science/ai": ["Bilgisayar bilimi/Yapay zekâ", "Computer science/AI"],
+  "humanities/social science": ["Beşerî bilimler/Sosyal bilimler", "Humanities/Social science"]
 };
 
 export function text(language, key, values = {}) {

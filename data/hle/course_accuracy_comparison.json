@@ -1,0 +1,58 @@
+[
+  {
+    "Course": "math",
+    "Questions": 1021,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.1762977473065622,
+    "Exp 4 (TR): Qwen3.8 27B": 0.1860920666013712,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.13809990205680706
+  },
+  {
+    "Course": "biology/medicine",
+    "Questions": 280,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.20714285714285716,
+    "Exp 4 (TR): Qwen3.8 27B": 0.15714285714285714,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.125
+  },
+  {
+    "Course": "computer science/ai",
+    "Questions": 241,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.14107883817427386,
+    "Exp 4 (TR): Qwen3.8 27B": 0.14937759336099585,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.07468879668049792
+  },
+  {
+    "Course": "other",
+    "Questions": 233,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.08583690987124463,
+    "Exp 4 (TR): Qwen3.8 27B": 0.055793991416309016,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.07296137339055794
+  },
+  {
+    "Course": "physics",
+    "Questions": 230,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.1608695652173913,
+    "Exp 4 (TR): Qwen3.8 27B": 0.1,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.09565217391304348
+  },
+  {
+    "Course": "humanities/social science",
+    "Questions": 219,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.1187214611872146,
+    "Exp 4 (TR): Qwen3.8 27B": 0.1004566210045662,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.1643835616438356
+  },
+  {
+    "Course": "chemistry",
+    "Questions": 165,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.10909090909090909,
+    "Exp 4 (TR): Qwen3.8 27B": 0.12727272727272726,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.10909090909090909
+  },
+  {
+    "Course": "engineering",
+    "Questions": 111,
+    "Exp 4 (TR): Muse Glimmer 30B": 0.09009009009009009,
+    "Exp 4 (TR): Qwen3.8 27B": 0.0990990990990991,
+    "Exp 4 (TR): Ornith 1.5 35B": 0.0990990990990991
+  }
+]
